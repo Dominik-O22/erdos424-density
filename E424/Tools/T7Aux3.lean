@@ -1,4 +1,8 @@
-import E424.Tools.T7Aux2
+module
+
+public import E424.Tools.T7Aux2
+
+@[expose] public section
 
 /-!
 # Erdős 424: helpers for tool T7 (mean value estimates).

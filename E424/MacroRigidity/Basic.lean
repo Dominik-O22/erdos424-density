@@ -1,4 +1,8 @@
-import E424.PropD
+module
+
+public import E424.PropD
+
+@[expose] public section
 
 /-!
 # Section 6: extremal windows (`β*`, Lemma 26, cutting), all proved

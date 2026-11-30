@@ -1,7 +1,11 @@
-import E424.NaturalDensity
+module
+
+public import E424.NaturalDensity
+
+@[expose] public section
 
 /-!
-# The theorem: `generatedSet` has natural density 2/3
+# The theorem: the set has natural density 2/3
 
 Proved from Proposition L, Lemmas 11, 42, 43.
 -/
@@ -273,9 +277,10 @@ theorem card_A (n : ℕ) : |(((range n).filter (· ∈ A)).card : ℝ) - 2 / 3 *
   rw [abs_le]; constructor <;> linarith [hU.1, hU.2]
 
 /-- The natural density of the set is `2/3`. -/
-theorem hasDensity_two_thirds : A.HasDensity (2 / 3) := by
+theorem hasDensity_two_thirds :
+    Filter.Tendsto (fun n : ℕ => (Set.ncard {m : ℕ | m < n ∧ Inp.Gen m} : ℝ) / n) Filter.atTop
+      (nhds (2 / 3)) := by
   classical
-  unfold Set.HasDensity
   rw [Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨K, hK0, hK⟩ := bsum_small (ε / 3) (by positivity)
@@ -286,13 +291,11 @@ theorem hasDensity_two_thirds : A.HasDensity (2 / 3) := by
     rw [div_le_iff₀ hε] at hN
     have : (N : ℝ) ≤ n := by exact_mod_cast (by omega : N ≤ n)
     nlinarith
-  have hpd : A.partialDensity Set.univ n = (((range n).filter (· ∈ A)).card : ℝ) / n := by
-    have h1 : ((A ∩ Set.univ) ∩ Set.Iio n) = (((range n).filter (· ∈ A) : Finset ℕ) : Set ℕ) := by
-      ext m; simp [and_comm]
-    have h2 : (Set.univ ∩ Set.Iio n : Set ℕ) = ((range n : Finset ℕ) : Set ℕ) := by
-      ext m; simp
-    unfold Set.partialDensity
-    rw [h1, h2, Set.ncard_coe_finset, Set.ncard_coe_finset, card_range]
+  have hpd : (Set.ncard {m : ℕ | m < n ∧ Inp.Gen m} : ℝ) / n =
+      (((range n).filter (· ∈ A)).card : ℝ) / n := by
+    have h1 : {m : ℕ | m < n ∧ Inp.Gen m} = (((range n).filter (· ∈ A) : Finset ℕ) : Set ℕ) := by
+      ext m; simp [mem_A_iff]
+    rw [h1, Set.ncard_coe_finset]
   rw [hpd, Real.dist_eq]
   have h1 := card_A n
   have h2 := hK n hn0.le
@@ -301,9 +304,5 @@ theorem hasDensity_two_thirds : A.HasDensity (2 / 3) := by
   rw [h3, abs_div, abs_of_pos hn0, div_lt_iff₀ hn0]
   have : 0 < ε * n := by positivity
   linarith
-
-/-- **Main theorem**, on formal-conjectures' statement. -/
-theorem exact_density : Erdos424.generatedSet.HasPosDensity :=
-  ⟨2 / 3, by norm_num, hasDensity_two_thirds⟩
 
 end E424

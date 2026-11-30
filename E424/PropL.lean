@@ -1,4 +1,8 @@
-import E424.LowBand
+module
+
+public import E424.LowBand
+
+@[expose] public section
 
 /-!
 # Proposition L, proved from Proposition G and Lemmas 10, 26, 27, 36, 38, 39, 40

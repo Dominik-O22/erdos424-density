@@ -1,5 +1,9 @@
-import E424.DirichletError.L29AuxA
-import E424.DivisorMoments.Moments
+module
+
+public import E424.DirichletError.L29AuxA
+public import E424.DivisorMoments.Moments
+
+@[expose] public section
 
 /-!
 # L29, step 2: the variance along intervals of variable length, from Lemma 15

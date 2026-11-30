@@ -1,4 +1,8 @@
-import E424.NaturalDensity.L41
+module
+
+public import E424.NaturalDensity.L41
+
+@[expose] public section
 
 /-!
 # Section 10: Lemma 42 (proved from Lemma 41)

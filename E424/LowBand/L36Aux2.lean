@@ -1,4 +1,8 @@
-import E424.LowBand.L36Aux
+module
+
+public import E424.LowBand.L36Aux
+
+@[expose] public section
 
 /-!
 # Section 9: the estimate of Lemma 36 for abstract `φn`, `φy`

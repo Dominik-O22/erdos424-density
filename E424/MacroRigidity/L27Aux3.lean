@@ -1,4 +1,8 @@
-import E424.MacroRigidity.L27Aux
+module
+
+public import E424.MacroRigidity.L27Aux
+
+@[expose] public section
 
 /-!
 # Section 6: pointwise identities for Lemma 27 (a) and (c)

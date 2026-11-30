@@ -1,4 +1,8 @@
-import E424.Rigidity.L25Aux
+module
+
+public import E424.Rigidity.L25Aux
+
+@[expose] public section
 
 /-!
 # Section 5: Lemma 25, one bootstrap step

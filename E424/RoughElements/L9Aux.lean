@@ -1,4 +1,8 @@
-import E424.ToolDefs
+module
+
+public import E424.ToolDefs
+
+@[expose] public section
 
 /-!
 # Lemma 9 auxiliaries (E424, section 3)
@@ -46,7 +50,7 @@ theorem pow_card_primeFactors_le {C : ℝ} (hC : 0 ≤ C) {e : ℕ} (he : e ≠ 
     C ^ e.primeFactors.card ≤ (e : ℝ) ^ (1 / 4 : ℝ) := by
   rw [← Finset.prod_const]
   have h2 : ∏ _p ∈ e.primeFactors, C ≤ ∏ p ∈ e.primeFactors, (p : ℝ) ^ (1 / 4 : ℝ) := by
-    apply Finset.prod_le_prod (fun _ _ => hC)
+    apply Finset.prod_le_prod₀ (fun _ _ => hC)
     intro p hpm
     calc C = (C ^ 4) ^ (1 / 4 : ℝ) := by
           rw [← Real.rpow_natCast, ← Real.rpow_mul hC]

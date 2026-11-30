@@ -1,11 +1,15 @@
-import E424.DirichletError.Basic
-import E424.PropD
-import E424.Tools.T4
-import E424.Tools.T11
-import E424.HighBand.L35Aux5
+module
+
+public import E424.DirichletError.Basic
+public import E424.PropD
+public import E424.Tools.T4
+public import E424.Tools.T11
+public import E424.HighBand.L35Aux5
+
+@[expose] public section
 
 /-!
-# Section 8 of v2: L35
+# Section 8 of the outline: L35
 -/
 
 set_option linter.style.header false

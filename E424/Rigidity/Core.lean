@@ -1,4 +1,8 @@
-import E424.Rigidity.Setup
+module
+
+public import E424.Rigidity.Setup
+
+@[expose] public section
 
 /-!
 # Section 5: Lemmas 18-24 (all proved, from section 4)

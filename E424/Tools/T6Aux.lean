@@ -1,4 +1,8 @@
-import E424.Tools.T11
+module
+
+public import E424.Tools.T11
+
+@[expose] public section
 
 /-!
 # Erdős 424: helpers for T6 (Gallagher). Mathlib only.

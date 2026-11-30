@@ -1,4 +1,8 @@
-import E424.Defs
+module
+
+public import E424.Defs
+
+@[expose] public section
 
 /-!
 # Section 2: the input, Lemmas 2-4

@@ -1,6 +1,10 @@
-import E424.LowBand.Defs
-import E424.DivisorMoments.Moments
-import E424.LowBand.L37Aux
+module
+
+public import E424.LowBand.Defs
+public import E424.DivisorMoments.Moments
+public import E424.LowBand.L37Aux
+
+@[expose] public section
 
 /-!
 # Section 9: helpers for Lemma 36

@@ -1,4 +1,8 @@
-import E424.ToolDefs
+module
+
+public import E424.ToolDefs
+
+@[expose] public section
 
 /-!
 # Erdős 424: helpers for tool T10 (Mertens). Mathlib only.
@@ -492,7 +496,7 @@ lemma prod_upper (u v : ℝ) (hu : 2 ≤ u) (huv : u ≤ v) :
       Real.exp (∑ p ∈ primesIoc u v, 1 / (p : ℝ) + 1) := by
   calc ∏ p ∈ primesIoc u v, (1 - 1 / (p : ℝ))⁻¹
       ≤ ∏ p ∈ primesIoc u v, Real.exp (1 / ((p : ℝ) - 1)) := by
-        apply Finset.prod_le_prod
+        apply Finset.prod_le_prod₀
         · intro p hp
           exact inv_nonneg.mpr (one_sub_inv_nonneg (two_le_of_mem_primesIoc hp))
         · intro p hp
@@ -512,7 +516,7 @@ lemma prod_lower (u v : ℝ) :
     ∏ p ∈ primesIoc u v, (1 - 1 / (p : ℝ)) ≤ Real.exp (-∑ p ∈ primesIoc u v, 1 / (p : ℝ)) := by
   calc ∏ p ∈ primesIoc u v, (1 - 1 / (p : ℝ))
       ≤ ∏ p ∈ primesIoc u v, Real.exp (-(1 / (p : ℝ))) := by
-        apply Finset.prod_le_prod
+        apply Finset.prod_le_prod₀
         · intro p hp
           exact one_sub_inv_nonneg (two_le_of_mem_primesIoc hp)
         · intro p hp

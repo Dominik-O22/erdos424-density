@@ -1,9 +1,13 @@
-import FormalConjectures.ErdosProblems.«424»
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Input, part 1: the generated set, and affine maps that preserve it
 
-Independent of any other formalisation. `Gen` is the inductive form of `Erdos424.generatedSet`.
+`Gen n` says that `n` is in the smallest set that contains 2, 3 and `a * b - 1` for distinct members `a`, `b`.
 `IsMap Q c` says that `x ↦ Q x - c` maps `{x ∈ A | 14 < x}` into itself.
 -/
 
@@ -17,37 +21,10 @@ inductive Gen : ℕ → Prop
   | three : Gen 3
   | mul_sub_one {a b : ℕ} : Gen a → Gen b → a ≠ b → Gen (a * b - 1)
 
-theorem sequenceSet_mono : Monotone Erdos424.sequenceSet :=
-  monotone_nat_of_le_succ fun n x hx => by
-    rw [Erdos424.sequenceSet]; exact Or.inl hx
+/-- The generated set. -/
+def genSet : Set ℕ := {n | Gen n}
 
-theorem mem_iff (n : ℕ) : n ∈ Erdos424.generatedSet ↔ Gen n := by
-  unfold Erdos424.generatedSet
-  rw [Set.mem_iUnion]
-  constructor
-  · rintro ⟨k, hk⟩
-    induction k generalizing n with
-    | zero =>
-        simp only [Erdos424.sequenceSet, Set.mem_insert_iff, Set.mem_singleton_iff] at hk
-        rcases hk with rfl | rfl
-        · exact .two
-        · exact .three
-    | succ k ih =>
-        rw [Erdos424.sequenceSet] at hk
-        rcases hk with hk | ⟨a, b, ha, hb, hab, rfl⟩
-        · exact ih n hk
-        · exact .mul_sub_one (ih a ha) (ih b hb) hab
-  · intro h
-    induction h with
-    | two => exact ⟨0, by simp [Erdos424.sequenceSet]⟩
-    | three => exact ⟨0, by simp [Erdos424.sequenceSet]⟩
-    | @mul_sub_one a b _ _ hab iha ihb =>
-        obtain ⟨i, hi⟩ := iha
-        obtain ⟨j, hj⟩ := ihb
-        refine ⟨max i j + 1, ?_⟩
-        rw [Erdos424.sequenceSet]
-        exact Or.inr ⟨a, b, sequenceSet_mono (le_max_left i j) hi,
-          sequenceSet_mono (le_max_right i j) hj, hab, rfl⟩
+theorem mem_iff (n : ℕ) : n ∈ genSet ↔ Gen n := Iff.rfl
 
 theorem Gen.five : Gen 5 := .mul_sub_one .two .three (by norm_num)
 theorem Gen.nine : Gen 9 := .mul_sub_one .two .five (by norm_num)

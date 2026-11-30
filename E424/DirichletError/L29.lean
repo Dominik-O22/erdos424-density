@@ -1,11 +1,15 @@
-import E424.DirichletError.L28
-import E424.DivisorMoments
-import E424.Tools.T4
-import E424.Tools.T6
-import E424.DirichletError.L29AuxD
+module
+
+public import E424.DirichletError.L28
+public import E424.DivisorMoments
+public import E424.Tools.T4
+public import E424.Tools.T6
+public import E424.DirichletError.L29AuxD
+
+@[expose] public section
 
 /-!
-# Section 7 of v2: L29
+# Section 7 of the outline: L29
 -/
 
 set_option linter.style.header false
@@ -94,7 +98,7 @@ theorem L29_scale : ∃ C > 0, ∀ (z : ℝ) (S : Finset ℕ), 3 ≤ z → IsFam
     _ = _ := by ring
 
 /-- **Lemma 29**, error bound, for a θ-family of elements `≤ lo^0.49`. `V` bounds the shifted fourth
-moments, `y` the discrepancies `D_W h`, `b` the last bracket of v2. -/
+moments, `y` the discrepancies `D_W h`, `b` the last bracket of the outline. -/
 theorem L29 : ∃ C > 0, ∃ N0 : ℝ, ∀ W : Win, 3 ≤ W.lo → N0 ≤ W.lo → 1 ≤ W.len →
     ∀ (z : ℝ) (S : Finset ℕ), 3 ≤ z → IsFam z S → (∀ s ∈ S, (s : ℝ) ≤ W.lo ^ (0.49 : ℝ)) → 0 < ms S →
     ∀ H : ℝ, 1 ≤ H → H ≤ W.lo ^ (0.001 : ℝ) → ∀ y V b : ℝ,

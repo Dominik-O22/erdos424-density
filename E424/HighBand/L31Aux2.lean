@@ -1,5 +1,9 @@
-import E424.HighBand.L31Aux
-import E424.Tools.T5
+module
+
+public import E424.HighBand.L31Aux
+public import E424.Tools.T5
+
+@[expose] public section
 
 /-!
 # Lemma 31 auxiliaries, part 2
@@ -237,9 +241,9 @@ theorem cell_count : ∃ C > 0, ∀ (z : ℝ), 3 ≤ z → ∀ Sv : Finset ℕ, 
     constructor
     · calc N ≤ m ^ (ℓ + 1) := hNm
         _ = ∏ _i : Fin (ℓ + 1), m := by simp
-        _ ≤ _ := prod_le_prod (fun i _ => by linarith) fun i _ => (hf' i).1
+        _ ≤ _ := prod_le_prod₀ (fun i _ => by linarith) fun i _ => (hf' i).1
     · calc _ ≤ ∏ _i : Fin (ℓ + 1), M :=
-            prod_le_prod (fun i _ => by have := (hf' i).1; positivity) fun i _ => (hf' i).2
+            prod_le_prod₀ (fun i _ => by have := (hf' i).1; positivity) fun i _ => (hf' i).2
         _ = _ := by simp
   have hcoef : ∀ n ∈ 𝒩, ‖a n‖ ≤ cmax / n := by
     intro n hn

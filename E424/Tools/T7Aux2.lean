@@ -1,4 +1,8 @@
-import E424.Tools.T7Aux
+module
+
+public import E424.Tools.T7Aux
+
+@[expose] public section
 
 /-!
 # Erdős 424: helpers for tool T7 (counting blocks).

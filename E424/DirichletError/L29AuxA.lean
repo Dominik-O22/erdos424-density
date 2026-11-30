@@ -1,5 +1,9 @@
-import E424.DirichletError.Basic
-import E424.Tools.T6
+module
+
+public import E424.DirichletError.Basic
+public import E424.Tools.T6
+
+@[expose] public section
 
 /-!
 # L29, step 1: Gallagher's lemma in discrete form

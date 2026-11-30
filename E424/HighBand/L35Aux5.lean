@@ -1,4 +1,8 @@
-import E424.HighBand.L35Aux4
+module
+
+public import E424.HighBand.L35Aux4
+
+@[expose] public section
 
 /-!
 # Lemma 35, part 5: the bound with all parameters explicit

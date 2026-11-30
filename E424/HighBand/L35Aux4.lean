@@ -1,4 +1,8 @@
-import E424.HighBand.L35Aux3
+module
+
+public import E424.HighBand.L35Aux3
+
+@[expose] public section
 
 /-!
 # Lemma 35, part 4: shift sums, overlap, and assembly

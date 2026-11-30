@@ -1,4 +1,8 @@
-import E424.Tools.T4
+module
+
+public import E424.Tools.T4
+
+@[expose] public section
 
 /-!
 # Erdős 424: helpers for T5 (pointwise bound of `‖D t‖²` by a unit-window integral).

@@ -1,7 +1,11 @@
-import E424.HighBand.L32Aux2
+module
+
+public import E424.HighBand.L32Aux2
+
+@[expose] public section
 
 /-!
-# Section 8 of v2: L32
+# Section 8 of the outline: L32
 -/
 
 set_option linter.style.header false
@@ -237,7 +241,7 @@ theorem L32_large_diff : ∃ C > 0, ∀ Y : ℝ, 2 ≤ Y → 2 ≤ Y ^ (0.14 : �
     _ ≤ C * (2 * Y ^ (-(0.015 : ℝ)) + Y ^ (-(0.015 : ℝ))) := by gcongr
     _ = _ := by ring
 
-/-- **Lemma 32** (Gram bound), the three cases of v2 merged. -/
+/-- **Lemma 32** (Gram bound), the three cases of the outline merged. -/
 theorem L32 : ∃ C > 0, ∃ Y0 : ℝ, ∀ Y ≥ Y0, ∀ (j j' : ℕ) (t t' : ℝ),
     (j : ℝ) ≤ Real.log Y → (j' : ℝ) ≤ Real.log Y →
     Y ^ (1.03 : ℝ) ≤ |t| → |t| ≤ Y ^ (1.86 : ℝ) → Y ^ (1.03 : ℝ) ≤ |t'| → |t'| ≤ Y ^ (1.86 : ℝ) →

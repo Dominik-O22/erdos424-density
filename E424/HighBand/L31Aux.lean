@@ -1,4 +1,8 @@
-import E424.Defs
+module
+
+public import E424.Defs
+
+@[expose] public section
 
 /-!
 # Lemma 31 auxiliaries: coefficients of powers of a cell polynomial

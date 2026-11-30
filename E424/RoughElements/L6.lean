@@ -1,7 +1,11 @@
-import E424.Setup
+module
+
+public import E424.Setup
+
+@[expose] public section
 
 /-!
-# Section 3 of v2: L6
+# Section 3 of the outline: L6
 
 Words of affine maps `x ↦ a x - 1` with `a ∈ {2, 3}`. A block `[3, 2]` is `U1 : x ↦ 6x - 3`, a block
 `[2, 3]` is `V1 : x ↦ 6x - 4`. A word of `k` blocks has slope `6^k`; its offset is read off the exponents.

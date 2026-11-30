@@ -1,7 +1,11 @@
-import E424.HighBand.L30Aux
+module
+
+public import E424.HighBand.L30Aux
+
+@[expose] public section
 
 /-!
-# Section 8 of v2: L30, core
+# Section 8 of the outline: L30, core
 
 The statement of `L30` with `errSum` unfolded; `L30.lean` restates it with `errSum`.
 

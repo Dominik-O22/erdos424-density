@@ -1,8 +1,12 @@
-import E424.Setup
-import E424.DivisorMoments.L13Aux
+module
+
+public import E424.Setup
+public import E424.DivisorMoments.L13Aux
+
+@[expose] public section
 
 /-!
-# Section 4 of v2: L13. Un-normalised window sums, valid on arbitrarily short windows.
+# Section 4 of the outline: L13. Un-normalised window sums, valid on arbitrarily short windows.
 -/
 
 set_option linter.style.header false

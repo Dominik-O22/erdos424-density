@@ -1,5 +1,9 @@
-import E424.HighBand.L31Aux3
-import E424.RoughElements.L12
+module
+
+public import E424.HighBand.L31Aux3
+public import E424.RoughElements.L12
+
+@[expose] public section
 
 /-!
 # Lemma 31 auxiliaries, part 4: one cell

@@ -1,4 +1,8 @@
-import E424.DirichletError.L29AuxB
+module
+
+public import E424.DirichletError.L29AuxB
+
+@[expose] public section
 
 /-!
 # L29, step 3: freezing the weight, splitting off `F p`, one dyadic scale of `e_1`

@@ -1,6 +1,10 @@
-import E424.DirichletError.Basic
-import E424.Tools.T4
-import E424.Tools.T11
+module
+
+public import E424.DirichletError.Basic
+public import E424.Tools.T4
+public import E424.Tools.T11
+
+@[expose] public section
 
 /-!
 # Lemma 35, part 1: the triangle kernel, Riemann sums over `log n`, bounds for `F̄`

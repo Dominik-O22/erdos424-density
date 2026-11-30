@@ -1,8 +1,12 @@
-import E424.HighBand.L30Core
-import E424.DirichletError.L29ab
+module
+
+public import E424.HighBand.L30Core
+public import E424.DirichletError.L29ab
+
+@[expose] public section
 
 /-!
-# Section 8 of v2: L30
+# Section 8 of the outline: L30
 -/
 
 set_option linter.style.header false

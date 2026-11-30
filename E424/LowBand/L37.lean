@@ -1,9 +1,13 @@
-import E424.LowBand.Defs
-import E424.HighBand.L35
-import E424.LowBand.L37Aux
+module
+
+public import E424.LowBand.Defs
+public import E424.HighBand.L35
+public import E424.LowBand.L37Aux
+
+@[expose] public section
 
 /-!
-# Section 9 of v2: L37
+# Section 9 of the outline: L37
 
 `dq` is Lipschitz in `u` with constant `8 Q_y`. Substituting `x ↦ z - w`, `w = u' - u`, moves the
 shift onto `F̄_y`, which is `4 Q_y`-Lipschitz (`L35_bounds`). The two boundary strips of length `w`

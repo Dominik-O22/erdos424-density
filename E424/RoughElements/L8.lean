@@ -1,8 +1,12 @@
-import E424.RoughElements.L7
-import E424.RoughElements.L8Aux
+module
+
+public import E424.RoughElements.L7
+public import E424.RoughElements.L8Aux
+
+@[expose] public section
 
 /-!
-# Section 3 of v2: L8
+# Section 3 of the outline: L8
 -/
 
 set_option linter.style.header false

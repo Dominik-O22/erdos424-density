@@ -1,4 +1,8 @@
-import E424.HighBand.L35Aux1
+module
+
+public import E424.HighBand.L35Aux1
+
+@[expose] public section
 
 /-!
 # Lemma 35, part 2: the Fourier side

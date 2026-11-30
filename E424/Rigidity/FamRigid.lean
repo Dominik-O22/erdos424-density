@@ -1,4 +1,8 @@
-import E424.Rigidity.L25Aux
+module
+
+public import E424.Rigidity.L25Aux
+
+@[expose] public section
 
 /-!
 # Section 5: Proposition D (iii) from (i), (ii)

@@ -1,5 +1,9 @@
-import E424.DirichletError.L29AuxC
-import E424.Tools.T4
+module
+
+public import E424.DirichletError.L29AuxC
+public import E424.Tools.T4
+
+@[expose] public section
 
 /-!
 # L29, step 4: summation over the dyadic scales of a window, and `e_2` by the mean value theorem

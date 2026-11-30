@@ -1,4 +1,8 @@
-import E424.Rigidity
+module
+
+public import E424.Rigidity
+
+@[expose] public section
 
 /-!
 # Proposition D, proved from the lemmas of section 5

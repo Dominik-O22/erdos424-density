@@ -1,4 +1,8 @@
-import E424.Calc
+module
+
+public import E424.Calc
+
+@[expose] public section
 
 /-!
 # Section 6: the shift argument of Lemma 27 (b)

@@ -1,4 +1,8 @@
-import E424.DivisorMoments.L13
+module
+
+public import E424.DivisorMoments.L13
+
+@[expose] public section
 
 /-!
 # Helpers for Section 4 (Moments)

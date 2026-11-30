@@ -1,4 +1,8 @@
-import E424.Calc
+module
+
+public import E424.Calc
+
+@[expose] public section
 
 /-!
 # Section 5: hypothesis bundles.

@@ -1,4 +1,8 @@
-import E424.Input.Defs
+module
+
+public import E424.Input.Defs
+
+@[expose] public section
 
 /-!
 # Input, part 4: the finite certificate

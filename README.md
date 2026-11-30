@@ -1,40 +1,40 @@
-# Erdős 424: Hofstadter's set has natural density 2/3 (Lean 4)
+# Hofstadter's set has natural density 2/3 (Erdős 424) in Lean 4
 
-A is the smallest set containing 2 and 3 and closed under `(a, b) ↦ ab − 1` for distinct `a, b`
-([Erdős problem 424](https://www.erdosproblems.com/424), [OEIS A005244](https://oeis.org/A005244)). No element is 1 mod 3, so the density is at most 2/3.
-Korsky ([arXiv:2608.07910](https://arxiv.org/abs/2608.07910)) proved that the lower density is positive. This repository proves in Lean that the density exists and equals 2/3:
+Let A be the smallest set of natural numbers that contains 2 and 3 and contains `a * b - 1` for all distinct `a`, `b` in A
+([Erdős problem 424](https://www.erdosproblems.com/424), [OEIS A005244](https://oeis.org/A005244)). No element of A is 1 mod 3.
+Korsky ([arXiv:2608.07910](https://arxiv.org/abs/2608.07910)) proved that A has positive lower density. Here the density is shown to exist and to equal 2/3.
+The statement is in [Challenge.lean](Challenge.lean):
 
 ```lean
-theorem E424.hasDensity_two_thirds : A.HasDensity (2 / 3)
-theorem E424.exact_density : Erdos424.generatedSet.HasPosDensity
+theorem Hofstadter.density_eq_two_thirds :
+    Filter.Tendsto (fun n : ℕ => (Set.ncard {m : ℕ | m < n ∧ Generated m} : ℝ) / n) Filter.atTop (nhds (2 / 3))
 ```
 
-The second is `Erdos424.erdos_424.variants.exact_density` of [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures), listed there as open at the commit used here
-(`A` is defined as `Erdos424.generatedSet`).
+The density statement `erdos_424.variants.exact_density` of [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures) is proved on that project's own
+definitions on the branch `formal-conjectures`.
 
-## Status
+## Build and check
 
-- A rebuild of the whole library from source succeeds. No `sorry`, no `native_decide`, no added axioms. `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
-- Four kernels accept it: Lean's own (4.33.1), [nanoda](https://github.com/ammkrn/nanoda_lib), [gruszka](https://github.com/jasisz/gruszka) 0.2.6 and [nano-lean](https://github.com/sdiehl/nano-lean) 0.4.4
-  (58,073 declarations, axioms in the export: `propext`, `Classical.choice`, `Quot.sound`). On an earlier version, gruszka and nano-lean also rejected three deliberately corrupted copies.
-- [Comparator](https://github.com/leanprover/comparator) v4.33.0 accepts two statements (folder `comparator`): the Formal Conjectures statement, and a self-contained Mathlib-only one, `Hofstadter.density_eq_two_thirds`.
-  It was run on the author's machine, where the library had already been compiled.
-- The argument and the Lean code were produced by AI agents (Claude). No human mathematician has reviewed the argument. I know of no earlier proof that the density exists, but the search was not exhaustive.
+Lean 4.35.0, Mathlib v4.35.0, no other dependency.
 
-## Build
+```
+lake exe cache get
+lake build
+lake comparator --config comparator.json
+```
 
-1. Check out Formal Conjectures at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53` (Lean 4.33.1) and set it up as its README says.
-2. Copy `E424/` into that checkout and append to its `lakefile.toml`:
-   ```toml
-   [[lean_lib]]
-   name = "E424"
-   globs = ["E424.+"]
-   ```
-3. `lake build E424` (about 7 minutes on 16 threads).
+The proof uses the axioms `propext`, `Classical.choice` and `Quot.sound` only, and neither `sorry` nor `native_decide`. The version on the branch `formal-conjectures` (Lean 4.33.1) was also
+accepted by the kernels nanoda, [gruszka](https://github.com/jasisz/gruszka) and [nano-lean](https://github.com/sdiehl/nano-lean).
 
-For Comparator, also copy the files of `comparator/` to the root and add libraries `Challenge`, `Solution`, `ChallengeFC`, `SolutionFC`.
+## Provenance
+
+AI agents (Claude) found the argument and wrote the Lean code under human direction. No human mathematician has reviewed the argument. No earlier proof that the density exists was found
+by keyword searches, which were not exhaustive. Positive lower density and the idea of the interval coding are due to Samuel Korsky. An earlier version of this repository used the
+Lean formalization of Korsky's theorem by Boris Alexeev and Codex as an input; the present version does not.
 
 ## Idea of the proof
+
+Call n missing if n is not 1 mod 3 and n is not in A.
 
 1. A finite interval coding (an idea of Korsky) gives a positive proportion of all affine maps of one slope that preserve A (`E424/Input`, [docs/input.md](docs/input.md)).
 2. With an additive large sieve, A contains a positive proportion of the integers without small prime factors, at every scale (`E424/RoughElements`).
@@ -45,9 +45,6 @@ For Comparator, also copy the files of `comparator/` to the root and add librari
 
 `L33.lean` is Lemma 33 of the outline, `*Aux*.lean` are helpers of that lemma. Files such as `HighBand.lean` only import a folder.
 
-Details: [docs/proof-outline.md](docs/proof-outline.md).
+Details: [docs/proof-outline.md](docs/proof-outline.md). It is the text the Lean was written from; where they differ, the Lean is authoritative, and its known errors are listed at its end.
 
-## Licence and credit
-
-Apache-2.0. Problem statement and definitions: Formal Conjectures (Apache-2.0). Positive lower density and the idea of the interval coding: Samuel Korsky. An earlier version of this
-repository used the Lean formalisation of Korsky's theorem by Boris Alexeev and Codex as an input; the present version does not.
+Licence: Apache-2.0.

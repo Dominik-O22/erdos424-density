@@ -1,4 +1,8 @@
-import E424.LowBand.Defs
+module
+
+public import E424.LowBand.Defs
+
+@[expose] public section
 
 /-!
 # Lemma 38: helpers

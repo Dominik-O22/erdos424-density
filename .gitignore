@@ -1,0 +1,5 @@
+.lake/
+*.log
+convert.py
+build.sh
+mise.toml

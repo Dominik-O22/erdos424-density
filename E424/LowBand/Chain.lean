@@ -1,7 +1,11 @@
-import E424.LowBand.ChainAux
+module
+
+public import E424.LowBand.ChainAux
+
+@[expose] public section
 
 /-!
-# Section 9 of v2: Chain
+# Section 9 of the outline: Chain
 
 `chain_core` is the abstract core of Lemma 39. Take a maximal packing `S ⊆ [0, L]` of translates of
 `U`. Its cells cover `[0, L]`, and two cells that meet give `ρ`-values within `2D` of each other.

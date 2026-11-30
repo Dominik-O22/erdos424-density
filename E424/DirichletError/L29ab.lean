@@ -1,10 +1,14 @@
-import E424.DirichletError.L29
-import E424.DirichletError.L29abAux
-import E424.MacroRigidity
-import E424.PropD
+module
+
+public import E424.DirichletError.L29
+public import E424.DirichletError.L29abAux
+public import E424.MacroRigidity
+public import E424.PropD
+
+@[expose] public section
 
 /-!
-# Section 7 of v2: L29ab
+# Section 7 of the outline: L29ab
 -/
 
 set_option linter.style.header false

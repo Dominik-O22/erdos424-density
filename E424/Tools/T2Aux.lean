@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # Erdős 424: helpers for T2. Layered Brun-Hooley weights on subsets of a finite set.
@@ -212,7 +216,7 @@ lemma abs_cs_le (x : ℕ → ℝ) {T F : Finset ℕ} (hx : ∀ p ∈ T, 0 ≤ x 
         refine le_mul_of_one_le_right (prod_nonneg fun p hp => ?_) ?_
         · linarith [hx p (mem_sdiff.1 hp).1]
         · refine (prod_const_one (s := F)).symm.trans_le ?_
-          exact prod_le_prod (fun _ _ => zero_le_one) fun p hp => by linarith [hx p (hF hp)]
+          exact prod_le_prod₀ (fun _ _ => zero_le_one) fun p hp => by linarith [hx p (hF hp)]
 
 /-- Sieve weights `lp, lm` on the subsets of `S` with loss `t` and levels `Qp, Qm`. -/
 structure Sys (x : ℕ → ℝ) (S : Finset ℕ) (t Qp Qm : ℝ) (lp lm : Finset ℕ → ℝ) : Prop where
@@ -407,7 +411,7 @@ lemma one_sub_sum_le (x : ℕ → ℝ) (T : Finset ℕ) (hx : ∀ p ∈ T, 0 ≤
     have hs : ∀ p ∈ s, 0 ≤ x p ∧ x p ≤ 1 := fun p hp => hx p (mem_insert_of_mem hp)
     have hxa := hx a (mem_insert_self a s)
     have hV : ∏ p ∈ s, (1 - x p) ≤ 1 :=
-      prod_le_one (fun p hp => by linarith [(hs p hp).2]) fun p hp => by linarith [(hs p hp).1]
+      prod_le_one₀ (fun p hp => by linarith [(hs p hp).2]) fun p hp => by linarith [(hs p hp).1]
     rw [sum_insert ha, prod_insert ha]
     nlinarith [ih hs]
 
@@ -442,12 +446,12 @@ lemma layer_tr (x : ℕ → ℝ) (T : Finset ℕ) (hx : ∀ p ∈ T, 0 ≤ x p �
   have hsupp : ∀ D ⊆ T, ∀ c, #D ≤ c → (∏ p ∈ D, (p : ℝ)) ≤ w ^ c := fun D hD c hc =>
 
     calc (∏ p ∈ D, (p : ℝ)) ≤ ∏ _p ∈ D, w :=
-          prod_le_prod (fun _ _ => Nat.cast_nonneg _) fun p hp => hTw p (hD hp)
+          prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun p hp => hTw p (hD hp)
       _ = w ^ #D := prod_const w
       _ ≤ w ^ c := pow_le_pow_right₀ hw hc
   have hexp : ∏ p ∈ T, (1 + x p) ≤ 3 := by
     calc ∏ p ∈ T, (1 + x p) ≤ ∏ p ∈ T, Real.exp (x p) :=
-          prod_le_prod (fun p hp => by linarith [(hx p hp).1]) fun p _ => by
+          prod_le_prod₀ (fun p hp => by linarith [(hx p hp).1]) fun p _ => by
             linarith [Real.add_one_le_exp (x p)]
       _ = Real.exp (∑ p ∈ T, x p) := (Real.exp_sum _ _).symm
       _ ≤ Real.exp 1 := Real.exp_le_exp.2 (by linarith)

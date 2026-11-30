@@ -1,5 +1,9 @@
-import E424.HighBand.L31Aux2
-import E424.Defs
+module
+
+public import E424.HighBand.L31Aux2
+public import E424.Defs
+
+@[expose] public section
 
 /-!
 # Lemma 31 auxiliaries, part 3: the parameter arithmetic

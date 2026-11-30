@@ -1,8 +1,12 @@
-import E424.LowBand.Chain
-import E424.LowBand.L39Aux
+module
+
+public import E424.LowBand.Chain
+public import E424.LowBand.L39Aux
+
+@[expose] public section
 
 /-!
-# Section 9 of v2: L39
+# Section 9 of the outline: L39
 
 On `[0, L]`, `ρ(0, ·)` is at most `C √v`. `chain_core` gives the bound from a packing of translates
 of `U`, and `rhoq_le_dq` gives the step bound `ρ ≤ 4√v + 164 (L + 1) / |X|` between translates.

@@ -1,5 +1,9 @@
-import E424.ToolDefs
-import E424.Tools.T9Aux
+module
+
+public import E424.ToolDefs
+public import E424.Tools.T9Aux
+
+@[expose] public section
 
 /-!
 # Erdős 424: tool T9. Absolute existential constants; Mathlib only.

@@ -1,4 +1,8 @@
-import E424.Input.Step
+module
+
+public import E424.Input.Step
+
+@[expose] public section
 
 /-!
 # Input, part 6: the potential and its drift

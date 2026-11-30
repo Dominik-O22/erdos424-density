@@ -1,4 +1,6 @@
-import E424.Input.Words
-import E424.Input.Main
+module
 
-/-! # Independent proof of the input of Section 2 (see `E424/Input/PLAN.md`) -/
+public import E424.Input.Words
+public import E424.Input.Main
+
+/-! # Independent proof of the input of Section 2 (see `docs/input.md`) -/

@@ -1,4 +1,8 @@
-import E424.Rigidity.Core
+module
+
+public import E424.Rigidity.Core
+
+@[expose] public section
 
 /-!
 # Section 5: auxiliary lemmas for L25 and Proposition D (iii)

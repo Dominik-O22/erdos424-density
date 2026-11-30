@@ -1,4 +1,8 @@
-import E424.Input.Leaves
+module
+
+public import E424.Input.Leaves
+
+@[expose] public section
 
 /-!
 # Input, part 8: many maps of one slope

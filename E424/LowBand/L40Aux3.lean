@@ -1,4 +1,8 @@
-import E424.LowBand.L40Aux
+module
+
+public import E424.LowBand.L40Aux
+
+@[expose] public section
 
 /-!
 # Section 9: helpers for Lemma 40, part 3

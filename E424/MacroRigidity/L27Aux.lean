@@ -1,6 +1,10 @@
-import E424.MacroRigidity.Basic
-import E424.Setup
-import E424.Calc
+module
+
+public import E424.MacroRigidity.Basic
+public import E424.Setup
+public import E424.Calc
+
+@[expose] public section
 
 /-!
 # Section 6: helpers for Lemma 27 (macroscopic rigidity)

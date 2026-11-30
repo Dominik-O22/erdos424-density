@@ -1,10 +1,14 @@
-import E424.RoughElements.L8
-import E424.Tools.T2
-import E424.Tools.T10
-import E424.RoughElements.L9Aux
+module
+
+public import E424.RoughElements.L8
+public import E424.Tools.T2
+public import E424.Tools.T10
+public import E424.RoughElements.L9Aux
+
+@[expose] public section
 
 /-!
-# Section 3 of v2: L9
+# Section 3 of the outline: L9
 -/
 
 set_option linter.style.header false

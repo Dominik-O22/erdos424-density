@@ -1,8 +1,12 @@
-import E424.LowBand.Defs
-import E424.LowBand.L36Aux2
+module
+
+public import E424.LowBand.Defs
+public import E424.LowBand.L36Aux2
+
+@[expose] public section
 
 /-!
-# Section 9 of v2: L36
+# Section 9 of the outline: L36
 -/
 
 set_option linter.style.header false

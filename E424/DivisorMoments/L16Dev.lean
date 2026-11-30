@@ -1,6 +1,10 @@
-import E424.DivisorMoments.L13
-import E424.DivisorMoments.MomentsAux
-import E424.RoughElements.L12
+module
+
+public import E424.DivisorMoments.L13
+public import E424.DivisorMoments.MomentsAux
+public import E424.RoughElements.L12
+
+@[expose] public section
 
 /-!
 # Lemma 16 (fourth moment over blocks): algebraic part
@@ -43,7 +47,7 @@ theorem prod_expand (s : Fin 4 → ℕ) (n : ℕ) :
 theorem coefG_abs_le (s : Fin 4 → ℕ) (hs : ∀ i, 0 < s i) (I : Finset (Fin 4)) :
     |∏ k ∈ univ \ I, (-(1 / (s k : ℝ)))| ≤ 1 := by
   rw [Finset.abs_prod]
-  refine Finset.prod_le_one (fun _ _ => abs_nonneg _) fun k _ => ?_
+  refine Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) fun k _ => ?_
   rw [abs_neg, abs_of_nonneg (by positivity)]
   have : (1 : ℝ) ≤ s k := by exact_mod_cast hs k
   rw [div_le_one (by linarith)]

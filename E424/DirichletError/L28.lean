@@ -1,7 +1,11 @@
-import E424.DirichletError.Basic
+module
+
+public import E424.DirichletError.Basic
+
+@[expose] public section
 
 /-!
-# Section 7 of v2: L28
+# Section 7 of the outline: L28
 -/
 
 set_option linter.style.header false

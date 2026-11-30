@@ -1,4 +1,8 @@
-import E424.HighBand.L35
+module
+
+public import E424.HighBand.L35
+
+@[expose] public section
 
 /-!
 # Section 9: definitions

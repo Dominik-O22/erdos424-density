@@ -1,9 +1,13 @@
-import E424.LowBand.L37
-import E424.LowBand.L38Aux
-import E424.RoughElements.L12
+module
+
+public import E424.LowBand.L37
+public import E424.LowBand.L38Aux
+public import E424.RoughElements.L12
+
+@[expose] public section
 
 /-!
-# Section 9 of v2: L38
+# Section 9 of the outline: L38
 
 `U = Uset W τ v` is compact and has volume at least `c1 · Lt`.
 

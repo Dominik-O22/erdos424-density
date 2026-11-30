@@ -1,5 +1,9 @@
-import E424.HighBand.L32
-import E424.Tools.T12
+module
+
+public import E424.HighBand.L32
+public import E424.Tools.T12
+
+@[expose] public section
 
 /-!
 # Lemma 33, auxiliary: Gram row sums of the frequency vectors

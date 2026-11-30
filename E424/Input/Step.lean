@@ -1,5 +1,9 @@
-import E424.Input.Gen
-import E424.Input.Cert
+module
+
+public import E424.Input.Gen
+public import E424.Input.Cert
+
+@[expose] public section
 
 /-!
 # Input, part 5: one step of the process (elementary identities)

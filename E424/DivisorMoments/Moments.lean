@@ -1,10 +1,14 @@
-import E424.DivisorMoments.L13
-import E424.DivisorMoments.MomentsAux
-import E424.DivisorMoments.L16Dev
-import E424.RoughElements.L12
+module
+
+public import E424.DivisorMoments.L13
+public import E424.DivisorMoments.MomentsAux
+public import E424.DivisorMoments.L16Dev
+public import E424.RoughElements.L12
+
+@[expose] public section
 
 /-!
-# Section 4 of v2: Moments. Un-normalised window sums, valid on arbitrarily short windows.
+# Section 4 of the outline: Moments. Un-normalised window sums, valid on arbitrarily short windows.
 -/
 
 set_option linter.style.header false

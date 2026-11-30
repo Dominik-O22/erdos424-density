@@ -1,13 +1,17 @@
-import E424.HighBand.L33
-import E424.HighBand.L31
-import E424.DirichletError.L29ab
-import E424.PropD
-import E424.HighBand.L34Aux
-import E424.HighBand.L34Aux2
-import E424.HighBand.L34Asym
+module
+
+public import E424.HighBand.L33
+public import E424.HighBand.L31
+public import E424.DirichletError.L29ab
+public import E424.PropD
+public import E424.HighBand.L34Aux
+public import E424.HighBand.L34Aux2
+public import E424.HighBand.L34Asym
+
+@[expose] public section
 
 /-!
-# Section 8 of v2: L34
+# Section 8 of the outline: L34
 
 On `𝒰`, the high-band mass of `F_N` is controlled by the Err terms of the macroscopic family `S3`
 (pointwise Cauchy-Schwarz over `S3`), and the rest is L33 on each unit cell `[k, k+1)` covering `𝒰`

@@ -1,4 +1,8 @@
-import E424.HighBand.L32Aux1
+module
+
+public import E424.HighBand.L32Aux1
+
+@[expose] public section
 
 /-!
 # Lemma 32, auxiliary part 2: the integral of `HH` (diagonal and off-diagonal) and the sum test

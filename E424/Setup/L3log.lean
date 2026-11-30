@@ -1,5 +1,9 @@
-import E424.Setup
-import E424.Setup.L3logAux
+module
+
+public import E424.Setup
+public import E424.Setup.L3logAux
+
+@[expose] public section
 
 /-!
 # Lemma 3, logarithmic form

@@ -1,5 +1,9 @@
-import E424.NaturalDensity.L42
-import E424.Tools.T3
+module
+
+public import E424.NaturalDensity.L42
+public import E424.Tools.T3
+
+@[expose] public section
 
 /-!
 # Section 10: Lemma 43

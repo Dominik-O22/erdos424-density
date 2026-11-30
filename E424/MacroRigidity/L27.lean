@@ -1,6 +1,10 @@
-import E424.MacroRigidity.L27Aux
-import E424.MacroRigidity.L27Aux2
-import E424.MacroRigidity.L27Aux3
+module
+
+public import E424.MacroRigidity.L27Aux
+public import E424.MacroRigidity.L27Aux2
+public import E424.MacroRigidity.L27Aux3
+
+@[expose] public section
 
 /-!
 # Section 6: Lemma 27, macroscopic rigidity

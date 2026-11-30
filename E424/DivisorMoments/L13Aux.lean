@@ -1,4 +1,8 @@
-import E424.Defs
+module
+
+public import E424.Defs
+
+@[expose] public section
 
 /-!
 # Auxiliary lemmas for L13

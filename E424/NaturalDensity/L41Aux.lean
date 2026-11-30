@@ -1,5 +1,9 @@
-import E424.RoughElements.L12
-import E424.Tools.T3
+module
+
+public import E424.RoughElements.L12
+public import E424.Tools.T3
+
+@[expose] public section
 
 /-!
 # Section 10: helpers for Lemma 41 (Turán-Kubilius in natural density)

@@ -1,4 +1,8 @@
-import E424.Input.Gen
+module
+
+public import E424.Input.Gen
+
+@[expose] public section
 
 /-!
 # Input, part 2: words (needed downstream by `S2.L2` and `RoughElements/L6`)

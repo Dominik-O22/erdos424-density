@@ -1,5 +1,9 @@
-import E424.DirichletError.L29AuxD
-import E424.HighBand.L33Aux
+module
+
+public import E424.DirichletError.L29AuxD
+public import E424.HighBand.L33Aux
+
+@[expose] public section
 
 /-!
 # Lemma 34, auxiliary 2: the dyadic overlap, Jensen for the L33 average, and Proposition D on `W / s`

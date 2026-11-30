@@ -1,5 +1,9 @@
-import E424.DirichletError.L29
-import E424.DivisorMoments.Moments
+module
+
+public import E424.DirichletError.L29
+public import E424.DivisorMoments.Moments
+
+@[expose] public section
 
 /-!
 # Helpers for Lemma 29 a/b (`L29ab.lean`)

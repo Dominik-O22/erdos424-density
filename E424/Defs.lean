@@ -1,12 +1,15 @@
-import E424.ToolDefs
-import E424.Input.Main
-import E424.Input.Words
-import FormalConjectures.ErdosProblems.«424»
+module
+
+public import E424.ToolDefs
+public import E424.Input.Main
+public import E424.Input.Words
+
+@[expose] public section
 
 /-!
 # Erdős 424, natural density 2/3: definitions and basic API
 
-Blueprint: `density-proof-v2.md` with the corrections of `E424/PLAN.md`.
+Outline: `docs/proof-outline.md`, including the corrections at its end.
 
 Conventions.
 * A window `W : Win` is a pair of real endpoints `lo < hi` and stands for the integers of `(lo, hi]`.
@@ -23,8 +26,8 @@ namespace E424
 
 /- ## The sets -/
 
-/-- The set of the problem, on formal-conjectures' definition. -/
-def A : Set ℕ := Erdos424.generatedSet
+/-- Hofstadter's set. -/
+def A : Set ℕ := Inp.genSet
 
 /-- `U = {n ≥ 1 : n ≢ 1 mod 3}`. -/
 def U : Set ℕ := {n | 1 ≤ n ∧ n % 3 ≠ 1}

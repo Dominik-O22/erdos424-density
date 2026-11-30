@@ -1,0 +1,87 @@
+version: "v0.4"
+
+project:
+  name: "Hofstadter's set (Erdős problem 424) has natural density 2/3"
+  description: >-
+    Let A be the smallest set of natural numbers that contains 2 and 3 and contains ab - 1 for all distinct a, b in A
+    (Erdős problem 424, attributed to Hofstadter; OEIS A005244). Korsky (2026) proved that A has positive lower density.
+    This formalization proves that A has a natural density and that the density equals 2/3: the proportion of elements of A
+    below n tends to 2/3. Since no element of A is congruent to 1 modulo 3, this means that almost every natural number
+    that is not congruent to 1 modulo 3 belongs to A.
+  authors:
+    - "Dominik Opwis"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Dominik Opwis"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11B05", "11B83", "11N36"]
+
+sources:
+  - title: "Hofstadter's set has natural density 2/3"
+    type: original-proof
+    relationship: other
+    note: >-
+      The existence and the value of the density are first presented here, to the submitter's knowledge. Searches of arXiv, GitHub, the Palomar Registry,
+      the Erdős problem trackers and Left to Solve on 2026-11-30 found no earlier proof; they were keyword searches and not exhaustive.
+  - title: "Positive Lower Density for Hofstadter's ab − 1 Problem"
+    authors: ["Samuel Korsky"]
+    id: "arXiv:2608.07910"
+    type: paper
+    relationship: other
+    note: >-
+      The first step (E424/Input) follows Korsky's idea of coding compositions of the maps x -> ax - 1 by intervals with feedback on the prime exponents
+      of the slope. The partition, the control, the potential function and the stopping argument are different, and the step proves Korsky's theorem again.
+    author_endorsement: not-contacted
+  - title: "Erdős problem 424"
+    id: "https://www.erdosproblems.com/424"
+    type: other
+    relationship: background
+  - title: "Problems and results on combinatorial number theory, III"
+    authors: ["Paul Erdős"]
+    location: "Number Theory Day, Lecture Notes in Mathematics 626 (1977), 43-72"
+    type: paper
+    relationship: background
+
+related_formalizations:
+  - id: "https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos424.lean"
+    relationship: independent
+    note: >-
+      Formalization of Korsky's positive lower density theorem by Boris Alexeev and Codex. An earlier version of this repository used it as an input through
+      a download script. The present version does not use it; its E424/Input was written without consulting that file.
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/424.lean"
+    relationship: other
+    note: "States the result as `erdos_424.variants.exact_density`, without proof. A version of this proof on those definitions is on the branch `formal-conjectures`."
+
+status:
+  scope: >-
+    The full statement is proved: the proportion of generated numbers below n tends to 2/3. Nothing is assumed beyond Mathlib. No rate of convergence is proved.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.5", "Claude Fable 5", "Claude Sonnet", "Claude Haiku"]
+      framework: "Claude Code (T3 Code)"
+      tool_setup: >-
+        AI agents found the proof, wrote a paper outline, refereed it (two separate agents), stated all lemmas in Lean and proved them; lemmas were assigned to
+        Haiku first, then Sonnet, then Opus. Compared and checked with Lean's kernel, nanoda, gruszka, nano-lean and Comparator.
+      cost:
+        wall_time: "about 6 hours"
+        spend_usd: "subscription-based"
+        hardware: "one 16-thread desktop with 32 GB RAM for Lean"
+      prompting_notes: "The human asked for an open problem, approved this one, asked for Lean proofs throughout, set the model order and the checks, and directed the work in conversation."
+  spend_usd: "subscription-based"
+  notes: "No human mathematician has reviewed the argument or the Lean code. The human maintainer directed the work and is responsible for the submission."
+
+fidelity:
+  divergences: "None known. The natural numbers start at 0; members are at least 2, so `a * b - 1` is ordinary subtraction."
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Two AI agents refereed the outline before formalization and found one false step and one missing factor, both repaired in Lean. docs/proof-outline.md is that outline
+    with its known errors listed at the end. No human review.

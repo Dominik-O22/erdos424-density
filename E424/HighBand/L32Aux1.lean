@@ -1,7 +1,11 @@
-import E424.DirichletError.Basic
-import E424.Tools.T7
-import E424.Tools.T8
-import E424.Tools.T9
+module
+
+public import E424.DirichletError.Basic
+public import E424.Tools.T7
+public import E424.Tools.T8
+public import E424.Tools.T9
+
+@[expose] public section
 
 /-!
 # Lemma 32, auxiliary part 1: the weight `qw`, the scaled summand `HH`, its second derivative

@@ -1,11 +1,14 @@
-import E424.Rigidity.L25Aux
+module
+
+public import E424.Rigidity.L25Aux
+
+@[expose] public section
 
 /-!
 # Section 5: existence of the block families
 -/
 
 set_option linter.style.header false
-set_option linter.style.existsImplication false
 open Finset Filter
 
 namespace E424

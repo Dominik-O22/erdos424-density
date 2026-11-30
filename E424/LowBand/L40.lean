@@ -1,12 +1,16 @@
-import E424.LowBand.Defs
-import E424.Setup.L3log
-import E424.PropD
-import E424.LowBand.L40Aux2
-import E424.LowBand.L40Aux3
-import E424.LowBand.L39Aux
+module
+
+public import E424.LowBand.Defs
+public import E424.Setup.L3log
+public import E424.PropD
+public import E424.LowBand.L40Aux2
+public import E424.LowBand.L40Aux3
+public import E424.LowBand.L39Aux
+
+@[expose] public section
 
 /-!
-# Section 9 of v2: L40 (assembly)
+# Section 9 of the outline: L40 (assembly)
 -/
 
 set_option linter.style.header false

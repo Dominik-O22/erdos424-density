@@ -1,5 +1,9 @@
-import E424.HighBand.L33
-import E424.DirichletError.Basic
+module
+
+public import E424.HighBand.L33
+public import E424.DirichletError.Basic
+
+@[expose] public section
 
 /-!
 # Lemma 34, auxiliary: splitting over a family, and the high-band integral

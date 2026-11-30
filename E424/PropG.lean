@@ -1,4 +1,8 @@
-import E424.HighBand
+module
+
+public import E424.HighBand
+
+@[expose] public section
 
 /-!
 # Proposition G, proved from Lemmas 10, 11, 29, 30, 34, 35

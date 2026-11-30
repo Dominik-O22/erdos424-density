@@ -1,6 +1,10 @@
-import E424.DirichletError.L29AuxD
-import E424.DivisorMoments.Moments
-import E424.Tools.T4
+module
+
+public import E424.DirichletError.L29AuxD
+public import E424.DivisorMoments.Moments
+public import E424.Tools.T4
+
+@[expose] public section
 
 /-!
 # Lemma 30 helpers (owner: h17)

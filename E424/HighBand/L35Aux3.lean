@@ -1,4 +1,8 @@
-import E424.HighBand.L35Aux2
+module
+
+public import E424.HighBand.L35Aux2
+
+@[expose] public section
 
 /-!
 # Lemma 35, part 3: pointwise comparison of the fine smoothing with `F`, and shift sums

@@ -1,4 +1,8 @@
-import E424.Tools.T1
+module
+
+public import E424.Tools.T1
+
+@[expose] public section
 
 /-!
 # Auxiliary lemmas for Lemma 8: additive characters, reduced fractions, the two large sieve sums

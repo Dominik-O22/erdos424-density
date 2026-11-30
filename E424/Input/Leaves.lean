@@ -1,4 +1,8 @@
-import E424.Input.Drift
+module
+
+public import E424.Input.Drift
+
+@[expose] public section
 
 /-!
 # Input, part 7: the stopped tree

@@ -1,4 +1,8 @@
-import E424.Input.Count
+module
+
+public import E424.Input.Count
+
+@[expose] public section
 
 /-!
 # Input, part 9: exact slopes `q ^ n`, and the interface used downstream
@@ -75,7 +79,7 @@ theorem slope_ge {B m : ℕ} {ν : Ex} (hν : Near B m ν) :
 /-- **Input K.** -/
 theorem inputK : ∃ κ > (0 : ℝ), κ ≤ 1 ∧ ∃ K : ℕ, ∀ M : ℕ, 0 < M → ∃ n, M ≤ n ∧ n ≤ M + K ∧
     ∃ 𝒞 : Finset ℕ, κ * (q ^ n : ℕ) ≤ 𝒞.card ∧ ∀ c ∈ 𝒞, 0 < c ∧ c < q ^ n ∧
-      ∀ x ∈ Erdos424.generatedSet, 14 < x → q ^ n * x - c ∈ Erdos424.generatedSet := by
+      ∀ x ∈ genSet, 14 < x → q ^ n * x - c ∈ genSet := by
   obtain ⟨B, hB, κ, hκ, h⟩ := exists_dense
   have hq0 : (0 : ℝ) < ((q ^ B * 210 ^ B : ℕ) : ℝ) := by
     have : 0 < q ^ B * 210 ^ B := by unfold q; positivity
@@ -102,7 +106,7 @@ theorem inputK : ∃ κ > (0 : ℝ), κ ≤ 1 ∧ ∃ K : ℕ, ∀ M : ℕ, 0 < 
 open Classical in
 /-- **Positive lower density** (from `inputK` at `x = 17`); the counting form of `E424.L3`. -/
 theorem lower_density : ∃ α > (0 : ℝ), α ≤ 1 ∧ ∃ x0 ≥ (1 : ℝ), ∀ x ≥ x0,
-    α * x ≤ ((Ioc ⌊(0 : ℝ)⌋₊ ⌊x⌋₊).filter (· ∈ Erdos424.generatedSet)).card := by
+    α * x ≤ ((Ioc ⌊(0 : ℝ)⌋₊ ⌊x⌋₊).filter (· ∈ genSet)).card := by
   obtain ⟨κ, hκ, hκ1, K, hK⟩ := inputK
   have hq2 : 2 ≤ q := by norm_num [q]
   have hqR : (1 : ℝ) < q := by exact_mod_cast (by omega : 1 < q)
@@ -130,7 +134,7 @@ theorem lower_density : ∃ α > (0 : ℝ), α ≤ 1 ∧ ∃ x0 ≥ (1 : ℝ), �
     · exact h
   obtain ⟨n, hn1, hn2, 𝒞, hc, h𝒞⟩ := hK t ht0
   have hmem : ∀ c ∈ 𝒞, q ^ n * 17 - c ∈
-      (Ioc ⌊(0 : ℝ)⌋₊ ⌊x⌋₊).filter (· ∈ Erdos424.generatedSet) := by
+      (Ioc ⌊(0 : ℝ)⌋₊ ⌊x⌋₊).filter (· ∈ genSet) := by
     intro c hcm
     obtain ⟨h0, h1, h2⟩ := h𝒞 c hcm
     have hA := h2 17 ((mem_iff 17).2 Gen.seventeen) (by norm_num)
@@ -151,7 +155,7 @@ theorem lower_density : ∃ α > (0 : ℝ), α ≤ 1 ∧ ∃ x0 ≥ (1 : ℝ), �
     omega
   have hcard := card_le_card_of_injOn _ hmem hinj
   have hcard' : (𝒞.card : ℝ) ≤
-      ((Ioc ⌊(0 : ℝ)⌋₊ ⌊x⌋₊).filter (· ∈ Erdos424.generatedSet)).card := by exact_mod_cast hcard
+      ((Ioc ⌊(0 : ℝ)⌋₊ ⌊x⌋₊).filter (· ∈ genSet)).card := by exact_mod_cast hcard
   refine le_trans ?_ hcard'
   refine le_trans ?_ hc
   rw [div_lt_iff₀ (by positivity)] at ht2

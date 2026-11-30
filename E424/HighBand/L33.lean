@@ -1,7 +1,11 @@
-import E424.HighBand.L33Aux
+module
+
+public import E424.HighBand.L33Aux
+
+@[expose] public section
 
 /-!
-# Section 8 of v2: L33
+# Section 8 of the outline: L33
 
 Split `b = (b - b̃) + b̃` with `b̃` the `H`-average. Duality (`T12_duality`) bounds the centred part by
 the row sums of the Gram matrix of `vR` (`ww Y 1`), and the averaged part by those of `ww Y H`.

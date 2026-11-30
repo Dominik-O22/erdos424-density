@@ -1,7 +1,11 @@
-import E424.Setup
+module
+
+public import E424.Setup
+
+@[expose] public section
 
 /-!
-# Section 7 of v2: Basic
+# Section 7 of the outline: Basic
 -/
 
 set_option linter.style.header false

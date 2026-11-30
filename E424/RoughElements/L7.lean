@@ -1,7 +1,11 @@
-import E424.RoughElements.L6
+module
+
+public import E424.RoughElements.L6
+
+@[expose] public section
 
 /-!
-# Section 3 of v2: L7
+# Section 3 of the outline: L7
 -/
 
 set_option linter.style.header false

@@ -1,4 +1,8 @@
-import E424.NaturalDensity.L41Aux
+module
+
+public import E424.NaturalDensity.L41Aux
+
+@[expose] public section
 
 /-!
 # Section 10: Lemma 41, Turán-Kubilius in natural density

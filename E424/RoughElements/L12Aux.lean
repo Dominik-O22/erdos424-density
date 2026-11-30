@@ -1,4 +1,8 @@
-import E424.Tools.T10
+module
+
+public import E424.Tools.T10
+
+@[expose] public section
 
 /-!
 # Section 3 helpers for L12
@@ -106,7 +110,7 @@ theorem rough_mass : ∃ A > 0, ∀ z : ℝ, 2 ≤ z → ∀ K : ℕ, 1 ≤ K �
         exact hFmem n hn)
       (fun x _ _ => hWnn x)
   have hgeomprod : ∏ a ∈ P, ∑ k ∈ range M, (1 / (a : ℝ)) ^ k ≤ ∏ a ∈ P, (1 - 1 / (a : ℝ))⁻¹ :=
-    Finset.prod_le_prod (fun a ha => Finset.sum_nonneg fun k _ => by
+    Finset.prod_le_prod₀ (fun a ha => Finset.sum_nonneg fun k _ => by
       have := hPge a ha
       have : (0 : ℝ) ≤ 1 / (a : ℝ) := by positivity
       exact pow_nonneg this _) hgeom
@@ -135,12 +139,12 @@ theorem card_divisors_rough {z : ℝ} (hz : 2 ≤ z) {K : ℕ} {n : ℕ} (hn : n
       rw [← Finset.prod_pow_eq_pow_sum]
       conv_rhs => rw [hprod]
       push_cast
-      refine Finset.prod_le_prod (fun _ _ => pow_nonneg hz0.le _) fun p hp => pow_le_pow_left₀ hz0.le ?_ _
+      refine Finset.prod_le_prod₀ (fun _ _ => pow_nonneg hz0.le _) fun p hp => pow_le_pow_left₀ hz0.le ?_ _
       exact (hr p (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp)).le
     exact (pow_le_pow_iff_right₀ (by linarith)).1 (h1.trans hle)
   calc n.divisors.card = ∏ p ∈ n.primeFactors, (n.factorization p + 1) := Nat.card_divisors hn
     _ ≤ ∏ p ∈ n.primeFactors, 2 ^ n.factorization p :=
-        Finset.prod_le_prod (fun _ _ => Nat.zero_le _) fun p _ => Nat.lt_two_pow_self
+        Finset.prod_le_prod₀ (fun _ _ => Nat.zero_le _) fun p _ => Nat.lt_two_pow_self
     _ = 2 ^ ∑ p ∈ n.primeFactors, n.factorization p := (Finset.prod_pow_eq_pow_sum _ _ _)
     _ ≤ 2 ^ K := Nat.pow_le_pow_right (by norm_num) hsum
 
