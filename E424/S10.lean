@@ -1,0 +1,8 @@
+import E424.PropL
+import E424.S10.L43
+
+/-!
+# Section 10: natural density (Lemmas 41-43), umbrella
+-/
+
+set_option linter.style.header false
