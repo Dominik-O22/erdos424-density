@@ -15,7 +15,8 @@ The second is `Erdos424.erdos_424.variants.exact_density` of [Formal Conjectures
 ## Status
 
 - A rebuild of the whole library from source succeeds. No `sorry`, no `native_decide`, no added axioms. `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
-- Checked with Lean's own kernel (4.33.1). Not yet checked with an independent kernel.
+- Checked with Lean's own kernel (4.33.1) and with two independent kernels, [gruszka](https://github.com/jasisz/gruszka) 0.2.6 and [nano-lean](https://github.com/sdiehl/nano-lean) 0.4.4,
+  on a lean4export of both theorems and everything they use (58,865 declarations; axioms in the export: `propext`, `Classical.choice`, `Quot.sound`). Both accept it, and both reject three deliberately corrupted copies.
 - The argument and the Lean code were produced by AI agents (Claude). No human mathematician has reviewed the argument. I know of no earlier proof that the density exists, but the search was not exhaustive.
 
 ## Build
@@ -40,6 +41,8 @@ The second is `Erdos424.erdos_424.variants.exact_density` of [Formal Conjectures
 3. With 2, 3 and 9 in A, this makes "missing" almost invariant under n ↦ n + 1 and n ↦ sn, then locally constant on intervals of length any power of log n (`E424/PropD`).
 4. Dirichlet polynomials and a packing argument show that it is constant on long multiplicative ranges. Positive density of A forces the constant to be "not missing" (`E424/S6` to `E424/PropL`).
 5. A last variance argument passes to natural density (`E424/S10`, `E424/Main`).
+
+Folders `S2` to `S10` are the sections of the outline, `L33.lean` is its Lemma 33, `*Aux*.lean` are helpers of that lemma. Files such as `S8.lean` only import a section's files.
 
 Details: [docs/proof-outline.md](docs/proof-outline.md).
 
