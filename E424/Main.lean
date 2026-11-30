@@ -1,4 +1,4 @@
-import E424.S10
+import E424.NaturalDensity
 
 /-!
 # The theorem: `generatedSet` has natural density 2/3

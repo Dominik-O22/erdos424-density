@@ -1,4 +1,4 @@
-import E424.S9
+import E424.LowBand
 
 /-!
 # Proposition L, proved from Proposition G and Lemmas 10, 26, 27, 36, 38, 39, 40

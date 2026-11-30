@@ -1,5 +1,6 @@
 import E424.ToolDefs
-import E424.Korsky
+import E424.Input.Main
+import E424.Input.Words
 import FormalConjectures.ErdosProblems.«424»
 
 /-!
@@ -41,38 +42,8 @@ noncomputable def f (n : ℕ) : ℝ := ind (n ∈ B)
 /-- `F z = f (3 z)`. -/
 noncomputable def F (n : ℕ) : ℝ := f (3 * n)
 
-theorem sequenceSet_mono : Monotone Erdos424.sequenceSet :=
-  monotone_nat_of_le_succ fun n x hx => by
-    rw [Erdos424.sequenceSet]; exact Or.inl hx
-
-/-- Bridge to the inductive predicate used by the Korsky formalisation. -/
-theorem mem_A_iff (n : ℕ) : n ∈ A ↔ Korsky424.Generated n := by
-  unfold A Erdos424.generatedSet
-  rw [Set.mem_iUnion]
-  constructor
-  · rintro ⟨k, hk⟩
-    induction k generalizing n with
-    | zero =>
-        simp only [Erdos424.sequenceSet, Set.mem_insert_iff, Set.mem_singleton_iff] at hk
-        rcases hk with rfl | rfl
-        · exact .two
-        · exact .three
-    | succ k ih =>
-        rw [Erdos424.sequenceSet] at hk
-        rcases hk with hk | ⟨a, b, ha, hb, hab, rfl⟩
-        · exact ih n hk
-        · exact .mul_sub_one (ih a ha) (ih b hb) hab
-  · intro h
-    induction h with
-    | two => exact ⟨0, by simp [Erdos424.sequenceSet]⟩
-    | three => exact ⟨0, by simp [Erdos424.sequenceSet]⟩
-    | @mul_sub_one a b _ _ hab iha ihb =>
-        obtain ⟨i, hi⟩ := iha
-        obtain ⟨j, hj⟩ := ihb
-        refine ⟨max i j + 1, ?_⟩
-        rw [Erdos424.sequenceSet]
-        exact Or.inr ⟨a, b, sequenceSet_mono (le_max_left i j) hi,
-          sequenceSet_mono (le_max_right i j) hj, hab, rfl⟩
+/-- Bridge to the inductive form of membership. -/
+theorem mem_A_iff (n : ℕ) : n ∈ A ↔ Inp.Gen n := Inp.mem_iff n
 
 theorem mul_sub_one_mem_A {a b : ℕ} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) : a * b - 1 ∈ A := by
   rw [mem_A_iff] at *; exact .mul_sub_one ha hb hab

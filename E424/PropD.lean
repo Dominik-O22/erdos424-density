@@ -1,4 +1,4 @@
-import E424.S5
+import E424.Rigidity
 
 /-!
 # Proposition D, proved from the lemmas of section 5

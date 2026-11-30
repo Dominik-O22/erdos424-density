@@ -1,6 +1,7 @@
 # Erdős 424: Hofstadter's set has natural density 2/3 (consolidated proof, v2)
 
-> Outline the Lean proof was written from. Where the two differ, the Lean is authoritative. Known errors of this text, all repaired in Lean,
+> Outline the Lean proof was written from. Section 2 takes its input from Korsky's construction; the Lean proof uses [input.md](input.md) instead.
+>  Where the two differ, the Lean is authoritative. Known errors of this text, all repaired in Lean,
 > are listed at the end (they include a false step in Lemma 35 and a missing factor in Lemma 36).
 
 

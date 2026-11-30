@@ -15,37 +15,39 @@ The second is `Erdos424.erdos_424.variants.exact_density` of [Formal Conjectures
 ## Status
 
 - A rebuild of the whole library from source succeeds. No `sorry`, no `native_decide`, no added axioms. `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
-- Checked with Lean's own kernel (4.33.1) and with two independent kernels, [gruszka](https://github.com/jasisz/gruszka) 0.2.6 and [nano-lean](https://github.com/sdiehl/nano-lean) 0.4.4,
-  on a lean4export of both theorems and everything they use (58,865 declarations; axioms in the export: `propext`, `Classical.choice`, `Quot.sound`). Both accept it, and both reject three deliberately corrupted copies.
+- Four kernels accept it: Lean's own (4.33.1), [nanoda](https://github.com/ammkrn/nanoda_lib), [gruszka](https://github.com/jasisz/gruszka) 0.2.6 and [nano-lean](https://github.com/sdiehl/nano-lean) 0.4.4
+  (58,073 declarations, axioms in the export: `propext`, `Classical.choice`, `Quot.sound`). On an earlier version, gruszka and nano-lean also rejected three deliberately corrupted copies.
+- [Comparator](https://github.com/leanprover/comparator) v4.33.0 accepts two statements (folder `comparator`): the Formal Conjectures statement, and a self-contained Mathlib-only one, `Hofstadter.density_eq_two_thirds`.
+  It was run on the author's machine, where the library had already been compiled.
 - The argument and the Lean code were produced by AI agents (Claude). No human mathematician has reviewed the argument. I know of no earlier proof that the density exists, but the search was not exhaustive.
 
 ## Build
 
 1. Check out Formal Conjectures at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53` (Lean 4.33.1) and set it up as its README says.
-2. Run `./fetch_korsky.sh` here, then copy `E424/` into that checkout.
-3. Append to its `lakefile.toml`:
+2. Copy `E424/` into that checkout and append to its `lakefile.toml`:
    ```toml
    [[lean_lib]]
    name = "E424"
    globs = ["E424.+"]
    ```
-4. `lake build E424` (about 8 minutes on 16 threads, 24 CPU minutes).
+3. `lake build E424` (about 7 minutes on 16 threads).
 
-`fetch_korsky.sh` downloads the formalisation of Korsky's theorem by Boris Alexeev and Codex from
-[plby/lean-proofs](https://github.com/plby/lean-proofs) at a pinned commit. That repository states no licence for the file, so it is not copied here.
+For Comparator, also copy the files of `comparator/` to the root and add libraries `Challenge`, `Solution`, `ChallengeFC`, `SolutionFC`.
 
 ## Idea of the proof
 
-1. Korsky's affine maps and an additive large sieve show that A contains a positive proportion of the integers without small prime factors, at every scale (`E424/S3`).
-2. If `s ∈ A` and `y ∈ A` then `sy − 1 ∈ A`. A variance argument over such s shows that "n − 1 is missing" agrees with "n/s is missing" for almost all n and s (`E424/S4`, `E424/S5`).
-3. With 2, 3 and 9 in A, this makes "missing" almost invariant under n ↦ n + 1 and n ↦ sn, then locally constant on intervals of length any power of log n (`E424/PropD`).
-4. Dirichlet polynomials and a packing argument show that it is constant on long multiplicative ranges. Positive density of A forces the constant to be "not missing" (`E424/S6` to `E424/PropL`).
-5. A last variance argument passes to natural density (`E424/S10`, `E424/Main`).
+1. A finite interval coding (an idea of Korsky) gives a positive proportion of all affine maps of one slope that preserve A (`E424/Input`, [docs/input.md](docs/input.md)).
+2. With an additive large sieve, A contains a positive proportion of the integers without small prime factors, at every scale (`E424/RoughElements`).
+3. If `s ∈ A` and `y ∈ A` then `sy − 1 ∈ A`. A variance argument over such s shows that "n − 1 is missing" agrees with "n/s is missing" for almost all n and s (`E424/DivisorMoments`, `E424/Rigidity`).
+4. With 2, 3 and 9 in A, "missing" is almost invariant under n ↦ n + 1 and n ↦ sn, then locally constant on intervals of length any power of log n (`E424/PropD`).
+5. Dirichlet polynomials and a packing argument show that it is constant on long multiplicative ranges. Positive density of A forces the constant to be "not missing" (`E424/MacroRigidity`, `E424/DirichletError`, `E424/HighBand`, `E424/LowBand`).
+6. A last variance argument passes to natural density (`E424/NaturalDensity`, `E424/Main`).
 
-Folders `S2` to `S10` are the sections of the outline, `L33.lean` is its Lemma 33, `*Aux*.lean` are helpers of that lemma. Files such as `S8.lean` only import a section's files.
+`L33.lean` is Lemma 33 of the outline, `*Aux*.lean` are helpers of that lemma. Files such as `HighBand.lean` only import a folder.
 
 Details: [docs/proof-outline.md](docs/proof-outline.md).
 
 ## Licence and credit
 
-Apache-2.0 for the contents of this repository. Problem statement and definitions: Formal Conjectures (Apache-2.0). Positive lower density: Samuel Korsky, formalised by Boris Alexeev and Codex.
+Apache-2.0. Problem statement and definitions: Formal Conjectures (Apache-2.0). Positive lower density and the idea of the interval coding: Samuel Korsky. An earlier version of this
+repository used the Lean formalisation of Korsky's theorem by Boris Alexeev and Codex as an input; the present version does not.

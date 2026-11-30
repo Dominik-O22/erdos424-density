@@ -1,4 +1,4 @@
-import E424.S4
+import E424.DivisorMoments
 
 /-!
 # Window calculus: Lemma 17 in normalised form, with all boundary terms absorbed into `edge`
