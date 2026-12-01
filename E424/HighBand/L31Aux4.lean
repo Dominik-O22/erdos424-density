@@ -219,7 +219,9 @@ theorem cell_sep : ∃ L0 : ℝ, ∀ lo : ℝ, Real.exp L0 ≤ lo → ∀ (cS : 
           ((((ℓ : ℝ) + 1) * (la + ε) - u + 1) * (2 * C * (Real.log 2 + ((ℓ : ℝ) + 1) * (la + ε))) *
             (((200 * ((ℓ : ℝ) + 1) + 1) ^ 200) ^ ℓ))) * (2 * (200 * L ^ 100 * (200000 * LL) + 1)) := by
         exact mul_le_mul_of_nonneg_right (by rw [mul_comm]; exact h) hVb.le
-    _ = _ := by ring
+    -- hide the powers: `ring` would expand `(200 * (ℓ + 1) + 1) ^ 200` and the kernel would need minutes
+    _ = _ := by
+      generalize ((200 * ((ℓ : ℝ) + 1) + 1) ^ 200) ^ ℓ = Y, L ^ 100 = X, L ^ 200 = Z; ring
     _ ≤ _ := hfin
 
 end E424

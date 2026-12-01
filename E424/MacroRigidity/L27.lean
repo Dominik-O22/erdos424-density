@@ -78,7 +78,7 @@ theorem L27 (η cS τ e : ℝ) (hη : 0 < η) (hη1 : η ≤ 1 / 1000) (hc : 0 <
   have hmem := hS.mem
   have hY1 : 1 ≤ W.lo ^ κ := Real.one_le_rpow hlo1 (by linarith)
   have hY0 : 0 < W.lo ^ κ := by linarith
-  have hθ : κ * (1 + τ) ≤ 0.47 := by nlinarith [mul_nonneg (sub_nonneg.2 hκ2) hτ.le]
+  have hθ : κ * (1 + τ) ≤ 0.47 := by linarith [mul_nonneg (sub_nonneg.2 hκ2) hτ.le]
   -- every `s ∈ S` lies in `[1, lo^0.47]`
   have hs_sup' : ∀ s ∈ S, (s : ℝ) ≤ W.lo ^ (κ * (1 + τ)) := fun s hs => by
     refine ((hmem s hs).2.2.2.1).trans (le_of_eq ?_)
@@ -288,7 +288,7 @@ theorem L27 (η cS τ e : ℝ) (hη : 0 < η) (hη1 : η ≤ 1 / 1000) (hc : 0 <
         _ = W.lo ^ κ * W.lo ^ (κ * τ) := by rw [← Real.rpow_add hlo0]; ring_nf
         _ ≤ W.lo ^ κ * W.lo ^ (0.01 : ℝ) := mul_le_mul_of_nonneg_left
             (Real.rpow_le_rpow_of_exponent_le hlo1
-              (by nlinarith [mul_nonneg (sub_nonneg.2 hκ2) hτ.le])) (Real.rpow_nonneg hlo0.le _)
+              (by linarith [mul_nonneg (sub_nonneg.2 hκ2) hτ.le])) (Real.rpow_nonneg hlo0.le _)
         _ = _ := mul_comm _ _
     have hlo'ge : W.lo ^ (0.5 : ℝ) ≤ W.lo / W.lo ^ κ := by
       rw [← Real.rpow_one_sub' hlo0.le (by intro h; linarith)]

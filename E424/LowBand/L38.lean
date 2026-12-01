@@ -84,7 +84,7 @@ theorem L38 (cS : ℝ) (hc : 0 < cS) : ∃ c1 > 0, ∀ η τ v : ℝ, 0 < η →
       rw [hQ']; ring
     rw [hexp, e1]
     nth_rewrite 2 [e2]
-    nlinarith
+    linarith
   have hzlam : Y ^ (1 / 100 : ℝ) ≤ Y * lam := by
     have : Y * lam = Y * Real.sqrt v / (8 * Q) := by rw [hlamdef]; ring
     rw [this, le_div_iff₀ (by linarith)]
@@ -126,7 +126,7 @@ theorem L38 (cS : ℝ) (hc : 0 < cS) : ∃ c1 > 0, ∀ η τ v : ℝ, 0 < η →
           have h := (Finset.mem_filter.1 hs).2
           push_neg at h
           have h1 : 0 ≤ 1 / (s : ℝ) := by positivity
-          nlinarith [mul_le_mul_of_nonneg_left h.le h1]
+          linarith [mul_le_mul_of_nonneg_left h.le h1]
       _ ≤ ∑ s ∈ S, 1 / (s : ℝ) * dq W τ (Real.log (s : ℝ)) :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
             (fun s _ _ => mul_nonneg (by positivity) (hdq0 _))
@@ -142,7 +142,7 @@ theorem L38 (cS : ℝ) (hc : 0 < cS) : ∃ c1 > 0, ∀ η τ v : ℝ, 0 < η →
     calc _ ≤ v * ms S := hbad
       _ = Real.sqrt v * (Real.sqrt v * ms S) := by linear_combination (ms S) * hvv
   have hGhalf : ms S / 2 ≤ ms G := by
-    nlinarith [mul_nonneg (sub_nonneg.2 hsv2) hmpos.le]
+    linarith [mul_nonneg (sub_nonneg.2 hsv2) hmpos.le]
   -- the cells
   have hu : ∀ s ∈ S, ell W ≤ Real.log (s : ℝ) ∧ Real.log (s : ℝ) ≤ ell W + Lt W τ := by
     intro s hs
@@ -182,7 +182,7 @@ theorem L38 (cS : ℝ) (hc : 0 < cS) : ∃ c1 > 0, ∀ η τ v : ℝ, 0 < η →
     have hzl : Y ^ (1 / 100 : ℝ) ≤ x * l := by
       have : Y / 2 * (2 * lam) ≤ x * l :=
         mul_le_mul hxY (by linarith) (by positivity) hx0.le
-      nlinarith
+      linarith
     have hmain := hS12 (Y ^ (1 / 100 : ℝ)) hz2 S (hfam S hM) x l hx0 hzl
     have hsub : (G.filter fun s : ℕ => ⌊(Real.log (s : ℝ) - ell W) / lam⌋₊ = k) ⊆
         S.filter fun s : ℕ => x < (s : ℕ) ∧ (s : ℝ) ≤ x * (1 + l) := by
@@ -206,7 +206,7 @@ theorem L38 (cS : ℝ) (hc : 0 < cS) : ∃ c1 > 0, ∀ η τ v : ℝ, 0 < η →
       _ ≤ C * l / Real.log (Y ^ (1 / 100 : ℝ)) := hmain
       _ ≤ 400 * C * lam / Real.log Y := by
           rw [hlogz, div_le_div_iff₀ (by positivity) hlogY0]
-          nlinarith [mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left e2 hC.le) hlogY0.le]
+          linarith [mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left e2 hC.le) hlogY0.le]
   -- Lipschitz bound on `U`'s ambient interval
   have hL37 : ∀ u ∈ Set.Icc (ell W - 1) (ell W + Lt W τ + 1),
       ∀ u' ∈ Set.Icc (ell W - 1) (ell W + Lt W τ + 1),
@@ -264,11 +264,11 @@ theorem L38 (cS : ℝ) (hc : 0 < cS) : ∃ c1 > 0, ∀ η τ v : ℝ, 0 < η →
   have hkey2 : cS * τ * Real.log Y ≤ 800 * C * (H.card * lam) := by
     have h := le_trans (by linarith : cS * τ / 2 ≤ ms G) hGle
     rw [mul_div_assoc', le_div_iff₀ hlogY0] at h
-    nlinarith
+    linarith
   have hLt : Lt W τ = τ * Real.log Y := by rw [hlogY]; rfl
   calc cS / (800 * C) * Lt W τ ≤ H.card * lam := by
         rw [hLt, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-        nlinarith
+        linarith
     _ ≤ _ := hvol
 
 end E424

@@ -65,8 +65,8 @@ theorem L40 (η : ℝ) (hη : 0 < η) (hη1 : η ≤ 1 / 1000) : ∃ C > 0, ∀ 
   have hLlen : Lt W τ ≤ 0.1 * W.len := by
     rw [hL]
     have := mul_le_mul_of_nonneg_right hτη hT0
-    nlinarith
-  have hLe : 3 ≤ e1 * Lt W τ := by rw [hL]; nlinarith
+    linarith
+  have hLe : 3 ≤ e1 * Lt W τ := by rw [hL]; linarith
   have hXe := Xlen_eq W τ hlo0 hhi0
   have hP : Xlen W τ = W.len - 6 - 2 * Lt W τ := rfl
   have hlenlog : W.len = Real.log W.hi - Real.log W.lo := Real.log_div hhi0.ne' hlo0.ne'
@@ -205,9 +205,9 @@ theorem L40 (η : ℝ) (hη : 0 < η) (hη1 : η ≤ 1 / 1000) : ∃ C > 0, ∀ 
     rw [hL]
     have : τ * Real.log W.lo ≤ τ / η * W.len := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hη]
-      nlinarith [mul_le_mul_of_nonneg_left hlen hτ.le]
+      linarith [mul_le_mul_of_nonneg_left hlen hτ.le]
     linarith
-  have h8 : 8 ≤ W.len * e / 2 := by nlinarith [mul_le_mul_of_nonneg_right hlen he.le, hT3]
+  have h8 : 8 ≤ W.len * e / 2 := by linarith [mul_le_mul_of_nonneg_right hlen he.le, hT3]
   have hK' := mul_le_mul_of_nonneg_left hK hlenp.le
   have hexp : W.len * (2 / α * (r0 + Real.sqrt ςn) + e + 0.8 * (τ / η)) =
       W.len * (2 / α * (r0 + Real.sqrt ςn)) + W.len * e + 0.8 * (τ / η) * W.len := by ring

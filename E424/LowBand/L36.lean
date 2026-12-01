@@ -214,6 +214,6 @@ theorem L36 (η cS : ℝ) (hη : 0 < η) (hη1 : η ≤ 1 / 1000) (hc : 0 < cS) 
   have hk : 0 ≤ 4 * R / cS := by positivity
   have hut : 0 ≤ u / τ := by positivity
   rw [e1]
-  nlinarith [mul_nonneg hk hq0, mul_nonneg hk hv0]
+  linarith [mul_nonneg hk hq0, mul_nonneg hk hv0]
 
 end E424
