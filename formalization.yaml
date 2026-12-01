@@ -33,7 +33,8 @@ sources:
     note: >-
       The first step (E424/Input) follows Korsky's idea of coding compositions of the maps x -> ax - 1 by intervals with feedback on the prime exponents
       of the slope. The partition, the control, the potential function and the stopping argument are different, and the step proves Korsky's theorem again.
-    author_endorsement: not-contacted
+      The submitter wrote to Korsky by email on 2026-12-01 about the credit and about related work; there was no reply yet when this commit was made.
+    author_endorsement: other
   - title: "Erdős problem 424"
     id: "https://www.erdosproblems.com/424"
     type: other
