@@ -45,7 +45,7 @@ For Comparator, also copy the files of `comparator/` to the root and add librari
 
 `L33.lean` is Lemma 33 of the outline, `*Aux*.lean` are helpers of that lemma. Files such as `HighBand.lean` only import a folder.
 
-Proof: [docs/proof.md](docs/proof.md), a written proof with every lemma tagged by its Lean name, refereed against the Lean by an AI agent (no human has read it).
+Proof: [docs/proof.md](docs/proof.md) (three parts), a written proof with every lemma tagged by its Lean name, refereed against the Lean by an AI agent (no human has read it).
 The earlier outline the Lean was written from is [docs/proof-outline.md](docs/proof-outline.md).
 
 ## Licence and credit
