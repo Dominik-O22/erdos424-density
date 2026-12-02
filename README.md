@@ -29,7 +29,9 @@ accepted by the kernels nanoda, [gruszka](https://github.com/jasisz/gruszka) and
 ## Provenance
 
 AI agents (Claude) found the argument and wrote the Lean code under human direction. No human mathematician has reviewed the argument. No earlier proof that the density exists was found
-by keyword searches, which were not exhaustive. Positive lower density and the idea of the interval coding are due to Samuel Korsky. An earlier version of this repository used the
+by keyword searches, which were not exhaustive. Positive lower density and the idea of the interval coding are due to Samuel Korsky, who confirmed this credit by email and
+knew of no other work on the density. That the density is at most 2/3 (no element is 1 mod 3) was pointed out by Stefan Steinerberger, as recorded on
+the Erdős problems page. The problem is also Problem 63 of [Ben Green's open problems](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf). An earlier version of this repository used the
 Lean formalization of Korsky's theorem by Boris Alexeev and Codex as an input; the present version does not.
 
 ## Idea of the proof

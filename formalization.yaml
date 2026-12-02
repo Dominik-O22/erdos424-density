@@ -33,10 +33,18 @@ sources:
     note: >-
       The first step (E424/Input) follows Korsky's idea of coding compositions of the maps x -> ax - 1 by intervals with feedback on the prime exponents
       of the slope. The partition, the control, the potential function and the stopping argument are different, and the step proves Korsky's theorem again.
-      The submitter wrote to Korsky by email on 2026-12-01 about the credit and about related work; there was no reply yet when this commit was made.
+      The submitter wrote to Korsky by email on 2026-12-01 about the credit and about related work. Korsky replied on 2026-12-02 that the credit is right
+      and that the only prior work he knows of is Steinerberger's remark that the density is at most 2/3, recorded on the Erdős problems page, and the
+      listing of the problem in Ben Green's open problems.
     author_endorsement: other
   - title: "Erdős problem 424"
     id: "https://www.erdosproblems.com/424"
+    type: other
+    relationship: background
+    note: "Records Steinerberger's remark that no element of A is 1 modulo 3, so that the density is at most 2/3."
+  - title: "100 open problems, Problem 63"
+    authors: ["Ben Green"]
+    id: "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf"
     type: other
     relationship: background
   - title: "Problems and results on combinatorial number theory, III"
