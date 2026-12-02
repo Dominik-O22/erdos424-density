@@ -45,7 +45,7 @@ Call n missing if n is not 1 mod 3 and n is not in A.
 
 `L33.lean` is Lemma 33 of the outline, `*Aux*.lean` are helpers of that lemma. Files such as `HighBand.lean` only import a folder.
 
-Proof: [docs/proof.md](docs/proof.md), a written proof with every lemma tagged by its Lean name, refereed against the Lean by an AI agent (no human has read it).
+Proof: [docs/proof.md](docs/proof.md) (three parts), a written proof with every lemma tagged by its Lean name, refereed against the Lean by an AI agent (no human has read it).
 The earlier outline the Lean was written from is [docs/proof-outline.md](docs/proof-outline.md).
 
 Licence: Apache-2.0.
