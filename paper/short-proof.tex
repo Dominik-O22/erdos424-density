@@ -1,0 +1,1464 @@
+\documentclass[10pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ep}{\epsilon}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\Sf}{S^{\flat}}
+\newcommand{\Ss}{S^{\sharp}}
+\newcommand{\zf}{z_{\flat}}
+\newcommand{\Hf}{H_{\flat}}
+\newcommand{\Fb}{\bar F}
+\newcommand{\bad}{\mathrm{bad}}
+\newcommand{\Err}{\mathrm{Err}}
+\newcommand{\Band}{\mathrm{Band}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\sinc}{sinc}
+
+\setlist{leftmargin=2em,itemsep=2pt}
+
+\title{Hofstadter's set has natural density 2/3}
+\author{Dominik Opwis}
+\thanks{AI agents (Claude) found the argument, formalised it in Lean 4 and wrote this text, under the author's direction. No
+human mathematician has checked it; see ``Status'' in Section~1.}
+\date{2 December 2026}
+
+\begin{document}
+\begin{abstract}
+Let $A$ be the smallest set of positive integers that contains $2$ and $3$ and contains $ab-1$ whenever $a$ and $b$ are distinct
+elements of $A$. No element of $A$ is $1\bmod 3$, so the density of $A$ cannot exceed $2/3$. We prove that $A$ contains almost every
+positive integer that is not $1\bmod3$, and hence that $A$ has natural density $2/3$. Erd\H{o}s Problem 424 asks whether $A$ has
+positive lower density, which Korsky proved. The argument is formalised in Lean 4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $A$ be the smallest set of positive integers that contains $2$ and $3$ and contains $ab-1$ whenever $a$ and $b$ are distinct
+elements of $A$. It begins
+\[
+2,\ 3,\ 5,\ 9,\ 14,\ 17,\ 26,\ 27,\ 33,\ 41,\ 44,\ 50,\ \dots
+\]
+This is sequence A005244 of the OEIS \cite{OEIS}. The OEIS entry names D.~R.~Hofstadter as its author and refers to Guy's collection
+\cite[Section E31]{Guy}. According to Korsky \cite{Ko}, Erd\H{o}s asked whether $A$ has positive lower density and attributed
+the question to Hofstadter. This is Erd\H{o}s Problem 424 \cite{EP}, and Korsky answered it: $A$ has positive lower density
+\cite{Ko}. Whether the density exists remained open; Formal Conjectures \cite{FC} lists it as a variant of the problem. We prove
+that it exists.
+
+\begin{theorem}\label{thm:main}
+$\#(A\cap[1,x])=\tfrac23x+o(x)$ as $x\to\infty$.
+\end{theorem}
+
+The constant $2/3$ comes from a congruence. No element of $A$ is $1\bmod3$: this holds for $2$ and $3$, and if $a$ and $b$ are each
+$0$ or $2\bmod 3$, then $ab$ is $0$ or $1\bmod 3$, so $ab-1$ is $2$ or $0\bmod 3$. Put
+\[
+U=\{n\ge1:\ n\not\equiv1\bmod3\},\qquad B=U\setminus A .
+\]
+Since $A\subset U$, Theorem~\ref{thm:main} says that $B$ has density $0$. In words, $A$ contains almost every integer it is allowed to
+contain.
+
+\subsection*{Why this is not routine}
+The convergence is slow, and $B$ has no simple description. Here is one source of missing numbers. Suppose $n\equiv0\bmod3$ and
+every prime factor of $n+1$ is $1\bmod 3$. If $n$ were in $A$, it would be $ab-1$ for distinct $a,b\in A$ (it is not $2$ or $3$).
+Then $ab=n+1\equiv1\bmod3$, and since $a$ and $b$ are $0$ or $2\bmod3$, both must be $2\bmod3$. But every divisor of $n+1$ is
+$1\bmod3$. So $n\notin A$. There are about $x/\sqrt{\log x}$ integers up to $x$ all of whose prime factors are $1\bmod3$, so this
+obstruction removes a proportion of order $(\log x)^{-1/2}$ of the multiples of $3$. Up to $10^7$ it removes $22.4\%$ of them, and
+at $x=4\cdot10^9$ the ratio $\#(A\cap[1,x])/x$ is only $0.542940$. This count is taken from the report \cite{EPD} that the
+review site erdosproblemaday.com wrote on the present proof. A proof therefore has to show that $B$ is negligible without
+describing it.
+
+\subsection*{What is new}
+Korsky constructs many affine maps $x\mapsto Qx-c$ that send $A$ into itself. Applied to one element of $A$ they produce $\gg x$
+elements below $x$, and they say nothing about the rest of $U$. Our input is a statement of the same kind
+(Section~\ref{sec:input}). Its proof takes from Korsky the idea of coding compositions of maps by subintervals, and controls the
+coding in a different way. From this input we prove that the density exists. The argument has two halves.
+\begin{itemize}
+\item The first half is arithmetic (Sections~\ref{sec:input} to~\ref{sec:rigidity}). Elements of $A$ without small prime factors
+occur at every scale with the expected frequency, and a Tur\'an-Kubilius argument turns the way missing numbers propagate into
+approximate invariance of their indicator under $\times2$, $\times3$, $+1$, and division by such elements of $A$.
+\item The second half is harmonic analysis on the logarithmic scale (Sections~\ref{sec:extremal} to~\ref{sec:slow}). The
+invariances of the first half still allow ``waves'' $n\mapsto 1_I(\{t\log n\})$. Fast waves are excluded by the method of
+Matom\"aki and Radziwi\l\l{} \cite{MR}, with elements of $A$ in place of primes; slow waves by a packing argument of Kneser type
+\cite{Kn}; and positive lower density then finishes the proof.
+\end{itemize}
+Section~\ref{sec:natural} passes from logarithmic to natural density. The proof gives no rate of convergence, because the
+extremal-window step of Section~\ref{sec:extremal} is qualitative.
+
+\subsection*{Status}
+The theorem is proved in Lean~4 as \lean{E424.hasDensity\_two\_thirds} \cite{Rep}. On the definitions of the Formal Conjectures
+project \cite{FC} it is \lean{E424.exact\_density}, which is on the branch \texttt{formal-conjectures} of the repository
+\cite{RepFC}. This paper is meant to be read without the Lean. It proves every estimate that is new, it cites the standard tools
+listed in Section~\ref{subsec:tools}, and it relies on a computer only for the finite check of Appendix~\ref{app:cert}, whose data
+are printed there. What it leaves out is routine bookkeeping with the ends of windows and with explicit constants. For that, the
+repository \cite{Rep} contains a longer account, lemma by lemma, with the name of the Lean declaration behind each statement
+(\texttt{docs/proof.md}, \texttt{proof-2.md}, \texttt{proof-3.md}), and Appendix~\ref{app:map} says where each piece is. The text was
+written by an AI agent from the Lean proof and that account. No human mathematician has checked it.
+
+\section{The idea}\label{sec:idea}
+
+This section explains, without full precision, why the theorem should be true and why the proof has the shape it has. It also
+fixes notation that the rest of the paper uses: the propagation inequality \eqref{eq:P}, the indicator $f=1_B$, the function
+$F(n)=f(3n)$, and the divisor count $r_S$ and mass $m_S$ of a set $S$. Everything else here is heuristic, and
+Sections~\ref{sec:setup} to~\ref{sec:natural} make each point exact.
+
+\subsection{Propagation}
+The whole proof rests on one observation about how missing numbers spread. Suppose $s$ is in $A$ and $y$ is a different number that
+is allowed in $A$ (not $1\bmod3$). If $y$ were in $A$, the rule would put $sy-1$ in $A$ too. So if $sy-1$ is missing, $y$ must be
+missing as well. Writing $f=1_B$ for the indicator of the missing numbers, this says
+\begin{equation}\label{eq:P}
+f(sy-1)\le f(y)\qquad\text{for } s\in A,\ y\in U,\ y\ne s. \tag{P}
+\end{equation}
+When $s$ is $2\bmod3$ the restriction on $y$ can be dropped: in that case $sy-1$ is allowed exactly when $y$ is, so \eqref{eq:P}
+holds for every $y\ne s$. Apart from the lower density of $A$ and the elements of $A$ built in Sections~\ref{sec:input}
+and~\ref{sec:rough}, \eqref{eq:P} is the only property of $A$ the proof uses.
+
+\subsection{From propagation to invariance}
+Inequality \eqref{eq:P} only goes one way. To turn it into an equality we compare averages. Let $S\subset A$ be a finite set of
+numbers that are $2\bmod 3$ and have no small prime factors, and write
+\[
+r_S(n)=\#\{s\in S:\ s\mid n\},\qquad m_S=\sum_{s\in S}\frac1s .
+\]
+For each $s\in S$ dividing $n$, \eqref{eq:P} with $y=n/s$ gives $f(n-1)\le f(n/s)$. Summing over these $s$,
+\[
+f(n-1)\,r_S(n)\le\sum_{s\in S,\ s\mid n}f(n/s).
+\]
+Now average over $n$ with weight $1/n$. On the right, each term has mean $1/s$ times the mean of $f$, because a logarithmic average
+hardly changes under dilation by a fixed $s$; the total is about $m_S$ times the mean of $f$. On the left, $r_S(n)$ is close to its
+mean $m_S$ for most $n$ (this is the Tur\'an-Kubilius inequality), so the left side also has mean about $m_S$ times the mean of $f$.
+An inequality between two functions with nearly the same mean is nearly an equality, so $f(n-1)=f(n/s)$ for almost all pairs
+$(n,s)$.
+
+Applied with the small elements $2,3,9\in A$ and the function $F(n)=f(3n)$, this yields (Section~\ref{sec:rigidity})
+\[
+F(2n)=F(n),\qquad F(3n)=F(n),\qquad F(n+1)=F(n),\qquad F(n)=F(n/s)\ \ (s\in S,\ s\mid n)
+\]
+for almost all $n$, and $F=f$ on almost all of $U$. The function $F$ is the convenient one to work with because, unlike $f$, it is
+not tied to the residue classes mod~$3$.
+
+\subsection{What invariance leaves: waves}
+Put $x=\log n$. Multiplication by $2$ and $3$ becomes translation by $\log2$ and $\log3$, and $F(n+h)=F(n)$ for $h$ up to a power
+of $\log N$ says that $F$ is constant on intervals of length about $(\log N)^C/N$ near $x=\log N$. Consider a wave
+\[
+F(n)=1_I(\{t\log n\}),\qquad I\subset[0,1)\text{ an interval}.
+\]
+It passes the shift test when $t\le N/(\log N)^{C+1}$. It passes the $\times2$ and $\times3$ tests up to an error $O(\varepsilon)$ when
+$t\log2$ and $t\log3$ are within $\varepsilon$ of integers, and since $\log2/\log3$ is irrational this happens for a proportion of
+about $\varepsilon^2$ of all $t$. Invariance under division by elements $s$ of $A$ below $\exp\sqrt{\log N}$ asks that $t\log s$ be
+near an integer for most such $s$. We do not control which numbers lie in $A$, so we cannot rule this out for a sparse set of $t$.
+Heuristically, then, the small-scale information leaves waves at every frequency up to $N/(\log N)^C$, and a general $F$ is a
+superposition of such waves. These waves are the only obstruction left, and the second half of the proof removes them.
+
+\subsection{Why positive lower density finishes}
+Suppose $F$ were close to a constant on every logarithmic interval of length $L$, with $L\to\infty$. Then the constant is $0$. Indeed
+$F$ vanishes on almost all of $A$ (because $f=0$ on $A$ and $F=f$ on most of $U$), and $A$ fills a proportion at least $\alpha>0$ of
+each such interval. For a single wave the same conclusion is Kneser's inequality on the circle \cite{Kn}. The set $Z$ of phases where
+$F=0$ contains the phases of elements of $A$, so it has positive measure. The relation $F(sy)\le F(y)$ for $s\in A$ says that
+rotation by $t\log s$ maps $Z$ into itself. When these rotations form a set $\Phi$ of positive measure, $|Z|\ge|Z+\Phi|\ge
+\min(1,|Z|+|\Phi|)$, which forces $|Z|=1$.
+
+\subsection{Two frequency ranges}\label{subsec:bands}
+To remove waves we need dilations by $s\approx N^\chi$ with $\chi$ fixed. These are usable only for $\chi<1/2$: two coprime divisors
+of $n$ above $\sqrt n$ cannot both divide $n$, so the Tur\'an-Kubilius inequality fails there. In terms of Dirichlet polynomials
+$F_N(t)=\sum_{n\sim N}F(n)n^{-1-it}$, invariance reads
+\[
+F_N(t)\approx\frac1{m_S}\sum_{s\in S}s^{-1-it}F_{N/s}(t),
+\]
+the analogue of Ramar\'e's identity in \cite{MR}. For $|t|$ beyond $N/s>N^{1/2}$ the right side evaluates a polynomial of length
+$N/s$ beyond its length, where local constancy makes it small. This is the high band (Section~\ref{sec:fast}). For $|t|$ below
+$s<N^{1/2}$ the numbers $t\log s$ are spread out modulo~$1$ and the Kneser-type argument applies. This is the low band
+(Section~\ref{sec:slow}). The gap between the two ranges is closed by running the high band also at the smaller scale
+$N/s\approx N^{0.6}$. There it starts at $(N^{0.6})^{0.58}<N^{0.4}$, below the top of the low band.
+
+\section{Notation and tools}\label{sec:setup}
+
+This section fixes the averages we use, lists the standard results we cite, introduces the families of elements of $A$ that do the
+dilating, proves the divisor-moment bounds that make Tur\'an-Kubilius work, and fixes the order in which constants are chosen.
+
+\subsection{Windows}
+All averages are logarithmic. A \emph{window} is $W=(N_1,N_2]$ with real $0<N_1<N_2$; it stands for the integers $n$ with
+$N_1<n\le N_2$. Put
+\[
+|W|=\log\frac{N_2}{N_1},\qquad \E_Wg=\frac1{|W|}\sum_{N_1<n\le N_2}\frac{g(n)}n,\qquad \mu_W(E)=\E_W1_E,\qquad W/c=(N_1/c,N_2/c].
+\]
+Dilation is exact. For a finite set $S$ and functions $G_s$,
+\begin{equation}\label{eq:dilation}
+\E_W\Big[\sum_{s\in S,\ s\mid n}G_s(n/s)\Big]=\sum_{s\in S}\frac1s\,\E_{W/s}G_s .
+\end{equation}
+This is why windows are normalised by $|W|$ and not by $N_2-N_1$. Moving a window costs little: for $0\le G\le1$ and $c\ge1$,
+\begin{equation}\label{eq:move}
+|\E_{W/c}G-\E_WG|\le\frac{\log c+c/N_1}{|W|}.
+\end{equation}
+For $\eta>0$ and $N\ge3$, the class $\cW_\eta(N)$ consists of the windows with
+\[
+N_1\ge N,\qquad \eta\log N_1\le|W|\le8\eta\log N_1 .
+\]
+On such a window, by \eqref{eq:move}, dilation by $c\le\exp\sqrt{\log N_1}$ changes means by at most
+$\ep_W=(\log N_1)^{-1/3}$, while dilation by $N_1^\chi$ can change them by up to $\chi/\eta$, which is not small. One more fact
+explains the window lengths of Sections~\ref{sec:extremal} to~\ref{sec:slow}: if $|W|\le4\eta\log N_1$ and $s\le N_1^{1/2}$, then
+$W/s\in\cW_\eta(N_1^{1/2})$, because $\log(N_1/s)\ge\frac12\log N_1$. Finally,
+\[
+D_W(h)=\mu_W\{n:\ F(n+h)\ne F(n)\}
+\]
+measures how far $F$ is from being invariant under the shift by $h$.
+
+\subsection{Cited tools}\label{subsec:tools}
+Each of the following is cited and not reproved. The Lean development proves each one in the form stated, up to absolute constants
+and regularity hypotheses \cite[Section 3]{Rep}. Throughout, $e(x)=e^{2\pi ix}$, and an integer is \emph{$z$-rough} if all its prime
+factors exceed $z$.
+\begin{itemize}
+\item \emph{Large sieve} \cite{MV1}. If $\gamma_1,\dots,\gamma_R$ are $\delta$-separated modulo~$1$ and $a_n$ is supported on an
+interval of length $N$, then $\sum_r|\sum_na_ne(n\gamma_r)|^2\le(N+\delta^{-1})\sum_n|a_n|^2$. Used in Lemma~\ref{lem:bilinear}.
+\item \emph{Brun-Hooley sieve} \cite{FH}. There are constants $c_{\mathrm{BH}}>0$, $C_{\mathrm{BH}}\ge1$ and $K_{\mathrm{BH}}$ such
+that the following holds for every $K_0\ge K_{\mathrm{BH}}$ and $z\ge K_0$. Put $\Pi=\prod_{K_0<p\le z}p$ and
+$V=\prod_{K_0<p\le z}(1-1/p)$. There are weights $\lambda^\pm_d$ on the divisors $d\le z^{12}$ of $\Pi$ with $|\lambda^+_d|\le1$,
+\[
+\sum_{d\mid(n,\Pi)}\lambda^-_d\le1_{(n,\Pi)=1}\le\sum_{d\mid(n,\Pi)}\lambda^+_d,\qquad
+\sum_d\frac{\lambda^-_d}d\ge c_{\mathrm{BH}}V,\qquad \sum_d\frac{\lambda^+_d}d\le C_{\mathrm{BH}}V,
+\]
+and, for every $e\mid\Pi$, $|\sum_{e\mid d}\lambda^-_d/d|\le C_{\mathrm{BH}}V\,C_{\mathrm{BH}}^{\omega(e)}/e$, where $\omega(e)$ is
+the number of prime factors of $e$. The last bound is less common; it comes out of Hooley's layered construction (\cite[T2]{Rep}
+gives the derivation). Used in Proposition~\ref{prop:rough}.
+\item \emph{Rough numbers in intervals.} An interval of length $y\ge z\ge2$ contains $\ll y/\log z$ integers that are $z$-rough.
+This follows from the weights $\lambda^+$. Used in Lemma~\ref{lem:families} and Proposition~\ref{prop:natural}.
+\item \emph{Mean value theorem} \cite[Corollary 3]{MV2}. For $a_n$ supported on $[N,16N]$,
+$\int_{-T}^T|\sum_na_nn^{-it}|^2dt\ll(T+N)\sum_n|a_n|^2$. In discrete form: for $1$-separated points $t_r\in[-T,T]$ with $T\ge1$,
+$\sum_r|\sum_na_nn^{-it_r}|^2\ll(T+N)\log(2N)\sum_n|a_n|^2$. The discrete form follows from the integral form applied to the
+polynomial and its derivative. Used throughout Section~\ref{sec:fast}.
+\item \emph{Gallagher's lemma} \cite[Lemma 1]{Ga}. $\int_{-T}^T|\sum_na_nn^{-it}|^2dt\ll
+T^2\int_0^\infty|\sum_{y<n\le e^{1/T}y}a_n|^2\frac{dy}y$. It turns a mean square over $|t|\le T$ into sums over short intervals of
+length about $y/T$. Gallagher states it for $e(\nu t)$; the change of variable only changes the constant \cite[T6]{Rep}. Used in
+Lemma~\ref{lem:identity}.
+\item \emph{Second derivative tests} \cite[Theorem 5.9 and Lemma 4.4]{Ti}. If $\lambda\le\varphi''\le\varkappa\lambda$ on $[a,b]$
+with $0<\lambda\le1$, and $|G|\le G_0$, $|G'|\le G_1$ there, then
+$|\sum_{a<n\le b}G(n)e(\varphi(n))|\ll\varkappa(G_0+G_1(b-a))((b-a)\lambda^{1/2}+\lambda^{-1/2})$. If $\varphi''\ge\lambda>0$, then
+$|\int_a^bGe^{i\varphi}|\ll(G_0+G_1(b-a))\lambda^{-1/2}$. The hypothesis $\lambda\le1$ replaces Titchmarsh's $b\ge a+1$, which
+short intervals violate. Used in Lemma~\ref{lem:gram}.
+\item \emph{Elementary facts.} Euler-Maclaurin: $|\sum_n\phi(n)-\int\phi|\le\int|\phi''|$ for $\phi\in C^2$ with compact support.
+Mertens' estimates \cite[Theorems 427 and 429]{HW}, in the form $\prod_{u<p\le v}(1-1/p)^{-1}\asymp\log v/\log u$ for $2\le u\le v$.
+The Fej\'er kernel $\psi_r(u)=r\max(0,1-r|u|)$, whose Fourier transform is $\sinc^2(t/2r)$ with $\sinc x=(\sin x)/x$, and
+Plancherel. Schur's test: if $\sum_{r'}|\langle v_r,v_{r'}\rangle|\le\Delta$ for every $r$, then
+$\sum_r|\langle b,v_r\rangle|^2\le\Delta\|b\|^2$.
+\end{itemize}
+
+\subsection{Families}
+A \emph{family at level $z$} is a set of $z$-rough integers in
+$(z,z^{200}]$. Each element has fewer than $200$ prime factors, all above $z$. For a finite set $S$ we use $m_S$ and $r_S$ from
+Section~\ref{sec:idea}, and
+\[
+\bad_S(n)=\#\{s\in S:\ s\mid n,\ F(n)\ne F(n/s)\},
+\]
+the number of divisors in $S$ at which $F$ fails to be invariant.
+
+\begin{lemma}\label{lem:families}
+Uniformly for families $S$ at level $z\ge2$,
+\begin{equation}\label{eq:families}
+m_S\ll1,\qquad \sum_{s_1,\dots,s_4\in S}\frac1{\lcm(s_1,\dots,s_4)}\ll1,\qquad \sum_{\substack{s\in S\\ x<s\le x(1+l)}}\frac1s\ll\frac
+l{\log z}\quad(xl\ge z).
+\end{equation}
+In particular $\sum_{s,s'\in S}\gcd(s,s')/(ss')\ll1$.
+\end{lemma}
+
+\begin{proof}
+Group the quadruples by $m=\lcm(s_1,\dots,s_4)$. This $m$ has fewer than $800$ prime factors, all in $(z,z^{200}]$, and each
+$s_i$ divides $m$, so at most $2^{3200}$ quadruples share the same $m$. Hence the second sum is at most
+$2^{3200}\prod_{z<p\le z^{200}}(1-1/p)^{-1}\ll1$ by Mertens. The quadruples $(s,s,s,s)$ give the bound for $m_S$, and the quadruples
+$(s,s',s,s')$ give the last claim, since $1/\lcm(s,s')=\gcd(s,s')/(ss')$. In the third sum each term is at most $1/x$, and the
+number of terms is at most the number of $z$-rough integers in an interval of length $xl\ge z$, which is $\ll xl/\log z$.
+\end{proof}
+
+The third bound says that a family is spread out on the logarithmic scale at resolution $z/x$.
+
+We use two kinds of families inside $A$. Both consist of numbers in one class $\rho\bmod54$, with $\rho\in\{23,53\}$; both classes
+are $2\bmod 3$, which is what lets \eqref{eq:P} apply without restriction on $y$. The modulus and the two classes are explained by
+two later steps. The elements of $A$ that Section~\ref{sec:rough} constructs have the form $84w-1$, whose class mod $54$ is
+determined by $w\bmod9$, and the construction reaches the classes $53$ and $23$. Section~\ref{sec:rigidity} needs both classes,
+because the two maps $r\mapsto\rho r-1$ together mix the residues mod $54$ enough. The constant $c_0>0$ is that of
+Proposition~\ref{prop:rough}.
+\begin{itemize}
+\item A \emph{macroscopic family} $\cM(\tau,Y)$ is a set $S\subset A$ of $Y^{1/100}$-rough numbers in $[Y,Y^{1+\tau}]$, all
+$\equiv\rho\bmod54$, with $m_S\ge c_0\tau$. For $\tau\le1$ it is a family at level $Y^{1/100}$.
+\item A \emph{block} $\cB(z)$ is a family at level $z$ inside $A$, all of whose elements are $\equiv\rho\bmod54$ and at least
+$z^{100}$, with $m_S\ge c_0$.
+\end{itemize}
+The symbols $\cM(\tau,Y)$ and $\cB(z)$ stand for any set with these properties; the class $\rho$ is named when it matters.
+
+\subsection{Divisor counts}
+The Tur\'an-Kubilius inequality in the form we need concerns unions of families at well-separated levels. Let
+$T=S_0\cup\dots\cup S_{J-1}$, where $S_j$ is a family at level $z_j\ge3$ and $z_{j+1}\ge z_j^{200}$. Elements of different $S_j$ are
+then coprime, and every element of $T$ is coprime to $6$.
+
+\begin{lemma}\label{lem:TK}
+Let $T$ be as above, let $W$ be a window with $N_1\ge1$, let $H\ge1$ be an integer and let $h\in\{1,54\}$. Then
+\begin{equation}\label{eq:TK}
+\sum_{n\in W}\frac{(r_T(n)-m_T)^4}n\ll J^2|W|+\frac{|T|^4}{N_1},\qquad
+\sum_{n\in W}\frac1n\Big(\frac1H\sum_{i=1}^Hr_T(n+hi)-m_T\Big)^2\ll\frac JH|W|+\frac{|T|^2}{N_1}.
+\end{equation}
+For a single family $S$ at level $z\ge2$, also $\sum_{n\in W}r_S(n)^4/n\ll|W|+|S|^4/N_1$. Finally, if all elements of $T$ are at
+most $X^{0.1}$, then $\sum_{X<n\le2X}(r_T(n)-m_T)^2\ll JX$.
+\end{lemma}
+
+The second bound of \eqref{eq:TK} is a smoothed variance. Averaging $r_T$ over $H$ shifts gains a factor $1/H$, and this gain is what the bootstrap of
+Section~\ref{sec:rigidity} and the identity of Section~\ref{sec:fast} run on.
+
+\begin{proof}
+\emph{Counting in progressions.} For $D\ge1$ and any $r$,
+\begin{equation}\label{eq:prog}
+\Big|\sum_{n\in W,\ n\equiv r\,(D)}\frac1n-\frac{|W|}D\Big|\le\frac1{N_1}.
+\end{equation}
+To see this, compare each term $1/n$ with $D^{-1}\int dx/x$ over $[n-D,n]$ and over $[n,n+D]$; only the two ends of $W$ contribute.
+
+\emph{Smoothed variance.} Write the bracket as $H^{-1}\sum_i\sum_{s\in T}(1_{s\mid n+hi}-1/s)$ and expand the square. Let
+$s,s'\in T$ and $g=\gcd(s,s')$. Since $(g,h)=1$, the conditions $s\mid n+hi$ and $s'\mid n+hi'$ define one class modulo
+$\lcm(s,s')$ if $g\mid i-i'$, and are incompatible otherwise. By \eqref{eq:prog} the pair $(s,s')$ contributes
+\[
+\frac{|W|}{H^2}\sum_{i,i'\le H}\Big(\frac{1_{g\mid i-i'}}{\lcm(s,s')}-\frac1{ss'}\Big)+O\Big(\frac1{N_1}\Big).
+\]
+If $g=1$ the main term vanishes. If $g>1$, then $s$ and $s'$ lie in the same $S_j$, and at most a proportion $1/g+1/H$ of the pairs
+$(i,i')$ satisfy $g\mid i-i'$, so the main term is at most $|W|\,g/(Hss')$. Summing over the pairs inside each $S_j$ with
+Lemma~\ref{lem:families} gives $\ll J|W|/H$, and the errors add up to $\ll|T|^2/N_1$.
+
+\emph{Fourth moment.} In the same way $(r_T(n)-m_T)^4=\sum_{s_1,\dots,s_4\in T}\prod_k(1_{s_k\mid n}-1/s_k)$. Expanding the product
+and applying \eqref{eq:prog} to each condition $\lcm_{k\in I}s_k\mid n$ gives $|W|\,G(s_1,\dots,s_4)+O(1/N_1)$ for each quadruple, where
+\[
+G(s_1,\dots,s_4)=\sum_{I\subset\{1,2,3,4\}}\frac1{\lcm_{k\in I}s_k}\prod_{k\notin I}\Big(-\frac1{s_k}\Big).
+\]
+Each of the $16$ terms is at most $1/\lcm(s_1,\dots,s_4)$ in absolute value. If some $s_k$ is coprime to the other three, then
+$G=0$, because the terms $I$ and $I\cup\{k\}$ cancel. So in a quadruple with $G\ne0$ no $s_k$ is alone in its family: either all
+four lie in one $S_j$, or two lie in $S_j$ and two in $S_{j'}$ with $j\ne j'$, and then $\lcm(s_1,\dots,s_4)$ is the product of the
+two pairwise least common multiples. By Lemma~\ref{lem:families} the quadruples of the first kind contribute $\ll J$ and those of
+the second kind $\ll J^2$.
+
+\emph{The other two bounds.} For a single family, expand $r_S(n)^4=\sum1_{\lcm(s_1,\dots,s_4)\mid n}$ and use \eqref{eq:prog} and
+Lemma~\ref{lem:families}. For the last claim repeat the variance computation with $H=1$ and with the count
+$\#\{X<n\le2X:\ n\equiv r\,(D)\}=X/D+O(1)$ in place of \eqref{eq:prog}; the errors add up to $O(|T|^2)=O(X^{0.2})$.
+\end{proof}
+
+Two further facts are elementary. If $S$ is $z$-rough and $n\le z^k$, then $r_S(n)\le2^k$, because $n$ has
+fewer than $k$ prime factors above $z$. And the error term $|T|^2/N_1$ of the smoothed variance is negligible as long as all
+elements of $T$ are at most $N_1^{1/2-\epsilon}$. That last condition is the precise form of the restriction $\chi<1/2$ of
+Section~\ref{subsec:bands}. The fourth moment is only used for sets $T$ whose elements are at most $\exp\sqrt{\log N_1}$, where
+$|T|^4/N_1$ is negligible too.
+
+\subsection{Order of constants}\label{subsec:constants}
+Constants are chosen once, in this order.
+\begin{enumerate}
+\item Absolute constants: $\kappa$ and $\alpha$ of Proposition~\ref{prop:input}; the sieve constants; $a,b,c,c_0$ of
+Proposition~\ref{prop:rough}; the implied constants in \eqref{eq:families} and \eqref{eq:TK}; the constant $c_1$ of
+Section~\ref{sec:slow}, which depends only on $c_0$; and the fixed exponents listed below.
+\item The window ratio $\eta\in(0,1/1000]$.
+\item The constants $C=C(\eta)$ of Propositions~\ref{prop:rigid} to~\ref{prop:slow}.
+\item Inside the proof of Proposition~\ref{prop:slow}: a target $\gamma>0$, then an auxiliary $v=v(\gamma)$, then the family width
+$\tau=\tau(\eta,v,\gamma)$, then a tolerance $\delta$.
+\item Last, the left end $N_1$ of the window, taken large in terms of everything before it.
+\end{enumerate}
+Implied constants in $\ll$ depend at most on $\eta$. The symbol $o(1)$ denotes a quantity that tends to $0$ as $N_1\to\infty$ while
+$\eta$ and the parameters of items 4 and earlier that are already fixed stay fixed; it is uniform in $\delta$ and in the window.
+
+Several exponents are fixed numerical choices. Macroscopic families sit at $N_1^{0.45}$ in the high band and at $N_1^{0.4}$ in the
+low band. The smoothing scale is $\Gamma=N_1^{0.59}$, the high band is $N^{0.58}\le|t|\le N/\Hf$, and the polylogarithmic parameters
+are
+\[
+\xi=(\log N_1)^{100},\qquad \zf=(\log N_1)^{2\cdot10^5},\qquad \Hf=\zf^{200}.
+\]
+Here $\zf$ is the level of the one block that Section~\ref{sec:fast} uses, $\Hf$ bounds its elements, and $\xi$ is a resolution on
+the logarithmic scale. Only the inequalities between these numbers matter, and each is explained where it is used: the exponents
+$0.45$ and $0.58$ after the proof of \eqref{eq:bandsum}, the size of $\zf$ in Lemma~\ref{lem:largevalues}, and the exponents
+$0.4$ and $0.59$ in Step~2 of the proof of Proposition~\ref{prop:slow}.
+
+\section{Many affine maps of one slope}\label{sec:input}
+
+The first input says that $A$ is invariant under a large supply of affine maps with a common slope. It gives positive lower density
+at once, and Section~\ref{sec:rough} uses the same maps to find elements of $A$ without small prime factors. The idea of encoding
+compositions of the maps $x\mapsto ax-1$ by subintervals is Korsky's \cite{Ko}; the control and stopping argument below are
+different and give every large exponent \cite[docs/input.md]{Rep}.
+
+\begin{proposition}\label{prop:input}
+Let $q=2^{24}3^{27}5^{12}7^2$. There are $\kappa>0$ and $n_0$ such that for every $n\ge n_0$ there is a set $\cC_n$ of at least
+$\kappa q^n$ integers in $(0,q^n)$ with
+\[
+q^nx-c\in A\qquad\text{for all }x\in A\text{ with }x>14\text{ and all }c\in\cC_n .
+\]
+Consequently there is $\alpha>0$ such that $\#(A\cap[1,x])\ge\alpha x$ for large $x$, and
+\begin{equation}\label{eq:lowerlog}
+\sum_{n\in A,\ u<n\le v}\frac1n\ge\alpha\log\frac vu-1\qquad\text{for }x_0\le u\le v .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Words are maps that preserve $A$.} The letters $a\in\{2,3,5,9,14\}$ lie in $A$: $5=2\cdot3-1$, $9=2\cdot5-1$,
+$14=3\cdot5-1$. For $x\in A$ with $x>14$ we have $x\ne a$, so $T_a(x)=ax-1$ is in $A$, and it again exceeds $14$. Hence every
+composition of the $T_a$ (a \emph{word}) is a map $x\mapsto Qx-c$ that sends $A\cap(14,\infty)$ into itself, with $Q$ the product of
+its letters. We need $\kappa Q$ words with the same slope $Q=q^n$ and different offsets $c$.
+
+\emph{Interval coding.} We organise words in a tree. A node is a pair $(\nu,N)$, where $\nu=(e_2,e_3,e_5,e_7)\in\N^4$ is the exponent
+vector of the slope $S(\nu)=2^{e_2}3^{e_3}5^{e_5}7^{e_7}$ and $N\ge0$ is an integer. The node stands for the interval
+$[N,N+1)/(36S(\nu))$ and for the map $x\mapsto S(\nu)x-\lfloor N/36\rfloor$. So $36$ consecutive intervals share a map, and the
+\emph{state} $j=N\bmod36$ says which of them the node is. A node with letter $a$
+has $a$ children $(\nu+\nu(a),\,aN+r)$, $0\le r<a$, where $\nu(a)$ is the exponent vector of $a$. Their intervals cut the parent's
+interval into $a$ equal parts. The letter depends on the state through a fixed table (Table~\ref{tab:cert} in
+Appendix~\ref{app:cert}), chosen so that $39\le aj$ and $aj+a\le72$. This condition says that multiplying by $a$ carries exactly
+one multiple of $36$: the child's state is $aj+r-36$, and $\lfloor(aN+r)/36\rfloor=a\lfloor N/36\rfloor+1$. This is exactly the
+offset of $T_a$ applied after the parent's map, so every node is a word. The condition also keeps the child's state in $[3,35]$. We
+call the states $3,\dots,35$ \emph{alive}; the states $0,1,2$ have no admissible letter and never occur. The root is
+$((0,0,0,0),3)$, the identity map. We subdivide every node whose slope has fewer than $L$ prime factors. Letters
+have one or two prime factors, so every leaf has $L$ or $L+1$. The leaves' intervals partition the root's, so $\sum_{\text{leaves}}1/S(\nu)=1$. Leaves with the same slope have different $N$, so at
+most $36$ of them share an offset.
+
+\emph{Steering the exponents.} The difficulty is to put a positive part of this mass on a single slope. Three linear forms
+\[
+h_1=2e_2-2e_3+2e_5-9e_7,\qquad h_2=e_2-2e_3+e_5+9e_7,\qquad h_3=e_2-2e_5
+\]
+vanish on the ray through $(24,27,12,2)$, which is the exponent vector of $q$. In three control states the letter depends on the sign
+of one $h_i$, and the choice pushes $\nu$ back towards the ray. The modulus $36$, the table of letters and the ray were found by a
+computer search \cite[docs/input.md]{Rep}: $36$ is the first modulus at which the letters leave enough freedom to steer $\nu$ in
+all three directions across a ray. Nothing later depends on these values, except that $5$ and $7$ divide $q$
+(Lemma~\ref{lem:bilinear}). To show that the steering succeeds we use the potential
+\[
+\Phi(\nu,N)=\sum_{i<6}\zeta^{g_i(\nu)}\pi_i(N\bmod36),\qquad (g_0,\dots,g_5)=(h_1,-h_1,h_2,-h_2,h_3,-h_3),\quad \zeta=\tfrac{51}{50},
+\]
+with integers $\pi_i(j)\in[3000,5000]$, listed in Table~\ref{tab:cert}. The potential is large exactly when some $|h_i|$ is large. A
+finite list of inequalities between these integers (Appendix~\ref{app:cert}) shows that $\Phi$ drifts down:
+the average of $\Phi$ over the $a$ children of a node is at most $\lambda_*^{\Omega(a)}\Phi+c_\Phi$, where $\lambda_*=2499/2500$,
+$\Omega(a)$ is the number of prime factors of $a$, and $c_\Phi$ is a constant. Give each leaf the mass $1/S(\nu)$, the length of
+its interval relative to the root. Since every leaf has $L$ or $L+1$ prime factors in its slope, induction down the tree bounds
+the mass-weighted mean of $\Phi$ over the leaves by $\lambda_*^L\Phi(\text{root})+c_\Phi/(1-\lambda_*)$, hence by a constant
+$\Phi_0$ independent of $L$.
+
+\emph{One slope.} Take $L=65m$. By Markov's inequality, the leaves with $\Phi\le2\Phi_0$ carry at least half of the mass, and on them
+$|h_i|\le R$ with $R$ independent of $m$. The identity
+$195\nu=\Omega(\nu)(72,81,36,6)+h_1(22,-24,11,-9)+h_2(14,-33,7,12)+h_3(65,0,-65,0)$ recovers $\nu$ from its number of prime factors
+and its three imbalances. So on these leaves $\nu$ is within $R+1$ of $m(24,27,12,2)$ in every coordinate, and only $O(1)$ slopes
+occur. One slope $S(\nu)$ carries mass $\gg1$, that is, $\gg S(\nu)$ leaves, and hence $\gg S(\nu)$ distinct offsets.
+
+\emph{Exact slope $q^n$.} Append to all of these words the same fixed word in the letters $14,2,3,5$, chosen to bring the slope to
+exactly $q^n$ with $n=m+R+1$. This changes every offset by the same injective affine map, so distinct offsets stay distinct, and
+$q^n\ll S(\nu)$. This gives $\cC_n$ for every large $n$.
+
+\emph{Lower density.} Take $x=17=2\cdot9-1\in A$. The numbers $17q^n-c$ with $c\in\cC_n$ are at least $\kappa q^n$ distinct elements
+of $A$ in $(16q^n,17q^n)$, and every large $n$ is available. This gives $\#(A\cap[1,x])\ge\alpha x$, and partial summation gives
+\eqref{eq:lowerlog}.
+\end{proof}
+
+\section{Elements of \texorpdfstring{$A$}{A} without small prime factors}\label{sec:rough}
+
+The rigidity argument of Section~\ref{sec:rigidity} divides by elements of $A$, and it needs them to behave like a typical set of
+rough numbers: few prime factors, all large, and a positive proportion of all such numbers at each scale. This section provides
+them.
+
+\begin{proposition}\label{prop:rough}
+There are absolute constants $0<a\le1<b$ and $c>0$ such that for $\rho\in\{23,53\}$ and all sufficiently large $X$,
+\[
+\#\{s\in A\cap(aX,bX]:\ s\equiv\rho\bmod54,\ s\text{ is }X^{1/100}\text{-rough}\}\ge c\,\frac X{\log X}.
+\]
+Consequently there is $c_0>0$ such that a macroscopic family $\cM(\tau,Y)$ exists for every $\tau\in(0,1]$ and $Y\ge Y_0(\tau)$,
+and a block $\cB(z)$ exists for every $z\ge z_0$.
+\end{proposition}
+
+The bound has the right order: $(aX,bX]$ contains $\asymp X/\log X$ integers that are $X^{1/100}$-rough. The families come from
+adding up the bound at $X_i=Yr^i/a$ over the disjoint ranges $(aX_i,bX_i]=(Yr^i,Yr^{i+1}]$, with $r=b/a$ and
+$i<\tau\log Y/\log r$. Since $a\le1$, every $X_i$ is at least $Y$, so $X_i^{1/100}$-rough numbers are $Y^{1/100}$-rough. A block
+$\cB(z)$ is a macroscopic family $\cM(1,z^{100})$.
+
+The proof sifts a set of elements of $A$ that has a bilinear structure. Two preparations come first: a map $s$ that sends elements
+of $A$ to elements of $A$ in the class $\rho$ without small prime factors, and an estimate for how often a given $d$ divides its
+values.
+
+\subsection*{A word that removes small primes and fixes the class}
+Let $P_0\ge1$ be squarefree and coprime to $6$. The words $T_2T_3:x\mapsto6x-3$ and $T_3T_2:x\mapsto6x-4$ compose to the maps
+$x\mapsto6^kx-o$, where $o<6^k$ is any number whose $k$ base-$6$ digits are all $3$ or $4$. Take $k=P_0\varphi(P_0)+2$. Since
+$6^{2+m\varphi(P_0)}\equiv36\bmod P_0$, changing the digit at the exponent $2+m\varphi(P_0)$ from $3$ to $4$ adds $36$ to $o$ modulo
+$P_0$, and $36$ is a unit mod $P_0$. There are $P_0$ such exponents. So for every residue $i\bmod P_0$ these digits can be chosen
+such that the resulting $o=o(i)$ satisfies $o(i)\equiv6^ki\bmod P_0$, and then $P_0$ divides $6^kx-o(x\bmod P_0)$ for every $x$.
+The two lowest digits are still free. Modulo $9$ only they matter: the digits $(3,4)$ at the exponents $(0,1)$ make $6^kx-o\equiv0$,
+and the digits $(4,4)$ make it $\equiv8\bmod9$. Since $84=5\cdot17-1\in A$, the number
+\[
+s(x)=84\big(6^kx-o(x\bmod P_0)\big)-1
+\]
+is in $A$ for $x\in A$, $x>14$. It has three properties.
+\begin{itemize}
+\item $s(x)\equiv-1\bmod84P_0$, so no prime factor of $42P_0$ divides $s(x)$.
+\item $84w-1\bmod54$ depends only on $w\bmod9$, and equals $53$ for $w\equiv0$ and $23$ for $w\equiv8$. So $s(x)\equiv\rho\bmod54$,
+with $\rho\in\{53,23\}$ chosen by the two lowest digits. This is where the modulus $54$ and the two classes of
+Section~\ref{sec:setup} come from.
+\item $84\cdot6^k(x-1)\le s(x)<84\cdot6^kx$, so $x\mapsto s(x)$ is injective.
+\end{itemize}
+
+\subsection*{Level of distribution}
+The next lemma is the arithmetic input of the sieve. It is stated for an arbitrary twist $o$, and the bound does not depend on
+$P_0$, $k$ or $o$. This matters, because in the proof of Proposition~\ref{prop:rough} the sieve constants determine $K_0$, and
+$P_0$ and the word are chosen afterwards in terms of $K_0$.
+
+\begin{lemma}[bilinear large sieve]\label{lem:bilinear}
+Let $P_0$ be squarefree, coprime to $6$ and divisible by $35$. Let $k\ge0$, let $o$ be any function on $\Z/P_0$ with integer values
+in $[0,6^k)$, and let $s(x)=84(6^kx-o(x\bmod P_0))-1$. Let $Q=q^n$ with $n\ge1$, let $\mathcal Z\subset[1,Z]$ with
+$|\mathcal Z|\ge\alpha Z/2$, and let $\cC\subset(0,Q)$ with $|\cC|\ge\kappa Q$, where $\alpha,\kappa>0$. For $d$ coprime to $6P_0$ put
+$N_d=\#\{(y,c)\in\mathcal Z\times\cC:\ d\mid s(Qy-c)\}$. Then there are real numbers $w(e)$ with
+\[
+N_d=\frac1d\Big(|\mathcal Z||\cC|+\sum_{e\mid d,\ e>1}w(e)\Big)
+\]
+and, for every $E\ge1$ with $4E^2P_0\le\min(Q,Z)$,
+\begin{equation}\label{eq:keysieve}
+\sum_{\substack{E<e\le2E\\(e,6P_0)=1}}|w(e)|\le\Big(\frac{C_{\mathrm{LS}}}{\alpha\kappa}\Big)^{1/2}|\mathcal Z||\cC| ,
+\end{equation}
+where $C_{\mathrm{LS}}$ is an absolute constant.
+\end{lemma}
+
+\begin{proof}
+Detect $d\mid m$ by $d^{-1}\sum_{a\bmod d}e(am/d)$ and group the fractions $a/d$ by their reduced denominator $e\mid d$. This gives
+the formula for $N_d$ with
+\[
+w(e)=\sum_{\substack{\xi\bmod e\\(\xi,e)=1}}\ \sum_{(y,c)\in\mathcal Z\times\cC}e\Big(\frac{\xi\,s(Qy-c)}e\Big),
+\]
+which is real because $\xi\mapsto-\xi$ conjugates the terms. Put $u=84\cdot6^k$. Then
+$e(\xi s(x)/e)=\phi_\xi(x\bmod P_0)\,e(u\xi x/e)$ with a function $\phi_\xi$ on $\Z/P_0$ of modulus $1$. Expand $\phi_\xi$ in
+additive characters mod $P_0$; its Fourier coefficients are averages of numbers of modulus $1$, so they have modulus at most $1$.
+With $x=Qy-c$ and $\hat S(\gamma)=\sum_{m\in S}e(m\gamma)$ this gives
+\[
+\Big|\sum_{(y,c)}e\Big(\frac{\xi\,s(Qy-c)}e\Big)\Big|\le\sum_{a\bmod P_0}|\hat{\mathcal Z}(Q\gamma)|\,|\hat\cC(\gamma)|,\qquad
+\gamma=\frac{u\xi}e+\frac a{P_0}.
+\]
+Now let $e$ run over $E<e\le2E$ with $(e,6P_0)=1$, $\xi$ over the reduced residues mod $e$, and $a$ over the residues mod $P_0$. Since
+$(u,e)=1$, the points $\gamma$ are distinct fractions modulo $1$ with denominators $eP_0$, so they are $1/(4E^2P_0)$-separated, and
+the large sieve gives $\sum|\hat\cC(\gamma)|^2\le(Q+4E^2P_0)|\cC|\le2Q|\cC|$. For the other factor write $P_0=35P'$. Since $35\mid Q$,
+\[
+Q\gamma\equiv\frac{Qu\xi}e+\frac{(Q/35)\,a}{P'}\pmod1 ,
+\]
+so the points $Q\gamma$ depend only on $a\bmod P'$, each is taken $35$ times, and they are $1/(4E^2P')$-separated because
+$(Qu,e)=(Q/35,P')=1$. The large sieve gives $\sum|\hat{\mathcal Z}(Q\gamma)|^2\le35(Z+4E^2P')|\mathcal Z|\le70Z|\mathcal Z|$. By
+Cauchy-Schwarz over $(e,\xi,a)$, the left side of \eqref{eq:keysieve} is at most $(140\,QZ\,|\mathcal Z||\cC|)^{1/2}$, and
+$Z\le2|\mathcal Z|/\alpha$, $Q\le|\cC|/\kappa$.
+\end{proof}
+
+This is the only place where the prime factors $5$ and $7$ of $q$ are used: without $35\mid Q$ the points $Q\gamma$ would not be
+well spaced.
+
+\begin{proof}[Proof of Proposition~\ref{prop:rough}]
+\emph{Constants.} Let $\kappa,\alpha$ be as in Proposition~\ref{prop:input}. Choose $K_0\ge\max(K_{\mathrm{BH}},7,C_{\mathrm{BH}}^4)$
+so large that
+\[
+C_{\mathrm{BH}}\Big(\frac{C_{\mathrm{LS}}}{\alpha\kappa}\Big)^{1/2}\sum_{i\ge0}\big(2^{i-1}K_0\big)^{-3/4}\le\frac{c_{\mathrm{BH}}}2 .
+\]
+Put $P_0=\prod_{4<p\le K_0}p$, which is squarefree, coprime to $6$ and divisible by $35$, and let $k$, $o$ and $s$ be as above for
+this $P_0$ and the class $\rho$.
+
+\emph{A product set inside $A$.} Let $X$ be large, $z=X^{1/100}$ and $\Pi=\prod_{K_0<p\le z}p$. Take $Q=q^n\in[X^{1/3},X^{2/3}]$ and
+put $Z=X/Q$, $\mathcal Z=A\cap(\alpha Z/2,Z]$ and $\cC=\cC_n$. By Proposition~\ref{prop:input}, $|\mathcal Z|\ge\alpha Z/2$, and the
+$|\mathcal Z||\cC|\ge\alpha\kappa X/2$ numbers $x=Qy-c$ with $y\in\mathcal Z$ and $c\in\cC$ are elements of $A$ above $14$. They are
+distinct, because $0<c<Q$. So the numbers $s(Qy-c)$ are distinct elements of $A$ in the class $\rho$. They lie in $(aX,bX]$ with
+$b=84\cdot6^k$ and $a=\min(1,10\cdot6^k\alpha)$, and they have no prime factor up to $K_0$. Such a number is $z$-rough as soon as it
+is coprime to $\Pi$.
+
+\emph{Sieve.} With the Brun-Hooley weights and Lemma~\ref{lem:bilinear},
+\[
+\#\{(y,c):\ (s(Qy-c),\Pi)=1\}\ge\sum_{d\mid\Pi}\lambda^-_dN_d=|\mathcal Z||\cC|\sum_d\frac{\lambda^-_d}d+\sum_{e\mid\Pi,\ e>1}w(e)\sum_{e\mid
+d}\frac{\lambda^-_d}d .
+\]
+The first term is at least $c_{\mathrm{BH}}V|\mathcal Z||\cC|$. In the second, every $e>1$ has all its prime factors above
+$K_0\ge C_{\mathrm{BH}}^4$, so $e>K_0$ and $C_{\mathrm{BH}}^{\omega(e)}\le e^{1/4}$, and the coefficient bound of the Brun-Hooley
+sieve gives $|\sum_{e\mid d}\lambda^-_d/d|\le C_{\mathrm{BH}}Ve^{-3/4}$. Applying \eqref{eq:keysieve} on the dyadic ranges
+$E=2^{i-1}K_0$ bounds the second term by $\frac12c_{\mathrm{BH}}V|\mathcal Z||\cC|$, by the choice of $K_0$. The condition of
+\eqref{eq:keysieve} holds, because $e\le z^{12}=X^{0.12}$ and so $4E^2P_0\le X^{1/3}\le\min(Q,Z)$ for large $X$. Hence at least
+$\frac12c_{\mathrm{BH}}V|\mathcal Z||\cC|$ of the numbers $s(Qy-c)$ are $z$-rough. Finally $V\gg\log K_0/\log X$ by Mertens'
+theorem, and $|\mathcal Z||\cC|\gg X$.
+
+The coefficient bound is really needed here. With only $|\lambda^-_d|\le1$ one gets
+\[
+\sum_{e\mid d}\frac{|\lambda^-_d|}d\le\frac1e\prod_{K_0<p\le z}\Big(1+\frac1p\Big),
+\]
+which loses a factor $(\log z/\log K_0)^2$ against the main term.
+\end{proof}
+
+\section{Rigidity}\label{sec:rigidity}
+
+This section turns \eqref{eq:P} into approximate invariance of $F(n)=f(3n)$, as sketched in Section~\ref{sec:idea}. The later sections
+need three things from it: invariance under $\times2$ and $\times3$, local constancy up to a large power of $\log N_1$, and invariance
+under division by elements of any family of rough elements of $A$ below $\exp\sqrt{\log N_1}$. The exceptional sets are
+\[
+E_s=\{y\in U:\ f(y)\ne f(sy-1)\}\quad(s=2,3,9),\qquad G_1=\{w\in U:\ F(w)\ne f(w)\},
+\]
+\[
+G_2=\{z:\ F(2z)\ne F(z)\},\qquad G_3=\{z:\ F(3z)\ne F(z)\}.
+\]
+
+\begin{proposition}\label{prop:rigid}
+Fix $\eta\in(0,1/1000]$ and put $\delta_0(N)=(\log\log N)^{-2}(\log\log\log N)^3$. Every window $W\in\cW_\eta(N)$ with $N$
+sufficiently large in terms of $\eta$ satisfies:
+\begin{enumerate}
+\item $\mu_W(E_s)\ll\delta_0(N_1)$ for $s=2,3,9$, and $\mu_W(G_i)\ll\delta_0(N_1)$ for $i=1,2,3$;
+\item $D_W(h)\ll(1+\log h)\,\delta_0(N_1)$ for $1\le h\le N_1^{0.01}$; in particular $D_W(h)=o(1)$ for $h\le(\log N_1)^{C}$, for each
+fixed $C$;
+\item $\E_W[\bad_S]=o(1)$, uniformly over families $S\subset A$ at level $z\ge3$ whose elements are $2\bmod3$, with
+$z^{200}\le\exp\sqrt{\log N_1}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The proof first shows that the defects of \eqref{eq:P} are small on average, with an error $\Delta$ that measures the failure of
+Tur\'an-Kubilius. It then derives parts 1 and 2 with an error $\delta'$ that involves $\Delta$, and finally bounds $\Delta$ in terms of
+$\delta'$ itself, which closes the argument.
+
+\emph{Moving windows.} Several steps compare the mean over $W$ of a function $G$ with values in $[0,1]$ with its mean over a
+dilated window $W/c$ or $cW$, where $c\le\exp\sqrt{\log N_1}$, or with the mean of a shift $G(\cdot+k)$, where $k\le N_1^{0.01}$.
+By \eqref{eq:move} each such step changes the mean by at most $\ep_W$. In the same way $\mu_W\{n:\ cn\in E\}\le c(\mu_W(E)+\ep_W)$
+for an integer $c\le9$. We use these facts without comment. In particular every quantity below, including $\Delta$ and $\delta'$,
+is a number attached to the one window $W$.
+
+\emph{Blocks.} Put $J=\lfloor\log\log N_1/20\rfloor$ and $z_j=\exp((\log\log N_1)^3200^j)$ for $j<J$. For each class $\rho$, the
+blocks $\cB(z_j)$ form a union $T=T_\rho$ of $J$ families, all of whose elements are at most $\exp\sqrt{\log N_1}$. Write $M=m_T$,
+which is $\asymp J$, and $R=r_T$. By \eqref{eq:TK}, $\E_W(R-M)^4\ll J^2$, and the smoothed variance is $\ll J/H+N_1^{-0.01}$.
+
+\emph{The defects.} For $s\in T$ dividing $n\in W$, \eqref{eq:P} with $y=n/s$ gives
+\[
+d_s(n)=f(n/s)-f(n-1)\ge0,
+\]
+since $n>s^2$ and $s\equiv2\bmod3$. To compare the means of the two terms, let $b(r)=\E_W[f\,1_{n\equiv r(54)}]$, and let
+\[
+\Delta_a=\frac1M\Big|\E_W\big[1_{n\equiv a(54)}f(n-1)\,(M-R(n))\big]\Big|,\qquad\Delta=\max_{a,\rho}\Delta_a
+\]
+measure how far $R$ is from its mean on the numbers that follow a missing number. Since $s\equiv\rho$ is a unit mod $54$, $n=sy$ is
+$\equiv\rho r$ exactly when $y\equiv r$. So \eqref{eq:dilation} and a shift by one give
+\[
+\E_W\Big[1_{n\equiv\rho r}\sum_{s\mid n}d_s(n)\Big]=M\big(b(r)-b(\rho r-1)\big)+O\big(M(\Delta+\ep_W)\big).
+\]
+The left side is nonnegative. Summed over $r$, the $b$-terms cancel, because $r\mapsto\rho r-1$ permutes $\Z/54$. Hence the total
+defect $\E_W\sum_{s\mid n}d_s(n)$ is $O(M(\Delta+\ep_W))$, and $|b(r)-b(\rho r-1)|\ll\Delta+\ep_W$ for every $r$.
+
+\emph{Residue classes and the small elements $2,3,9$.} We now show that the defects of \eqref{eq:P} for $s=2,3,9$ are small. On the
+$36$ classes of $U\bmod54$, the two maps $r\mapsto53r-1$ and $r\mapsto23r-1$ have exactly two orbits, $\{r\equiv0,5\bmod6\}$ and
+$\{r\equiv2,3\bmod6\}$, with $18$ classes each. So $b$ is nearly constant on each orbit, and $\E_Wf\approx18(b(0)+b(2))$. For
+$s\in\{2,3,9\}$ and $y\in U$ with $y>9$, \eqref{eq:P} says $1_{E_s}(y)=f(y)-f(sy-1)$, so
+\[
+\mu_W(E_s)=\E_Wf-\E_W\big[1_U(y)f(sy-1)\big].
+\]
+The numbers $sy-1$ with $y\in U$ fill $18$, $12$, $4$ classes mod $54$ for $s=2,3,9$, with exactly $18/s$ classes in each orbit.
+The substitution $m=sy-1$ turns the weight $1/y$ into about $s/m$, so the second mean is about
+$s\cdot\frac{18}s(b(0)+b(2))\approx\E_Wf$. Hence $\mu_W(E_s)\ll\Delta+\ep_W$.
+
+\emph{The trick $9=3\cdot3$.} So far every relation is affine: it links $f(y)$ with $f(sy-1)$, never with $f(sy)$. The identity
+$3\cdot(3w)-1=9\cdot w-1$ produces a multiplicative one. For $w\in U$ outside $E_9$ and with $3w\notin E_3$,
+\[
+f(3w)=f(9w-1)=f(w),
+\]
+that is, $F(w)=f(w)$. Hence $\mu_W(G_1)\ll\Delta+\ep_W$. Applied at $3z$, this gives $F(3z)=f(3z)=F(z)$, which bounds $G_3$. And
+$F(2z)=f(6z)=f(18z-1)=f(9z)=F(z)$ outside $E_3,E_2,G_3$, which bounds $G_2$. This proves part 1 with
+$\delta'=\Delta+J^{-2}+\ep_W$ in place of $\delta_0$.
+
+\emph{Invariance under the blocks.} Next, $\E_W[\bad_T]\ll M\delta'$. To see it, note that for $s\mid n$,
+\[
+1[F(n)\ne F(n/s)]\le1[3n\in E_3]+\big(f(9n/s)-f(9n-1)\big)+1_{G_3}(n/s),
+\]
+because $F(n)=f(3n)=f(9n-1)$ unless $3n\in E_3$, and $f(9n/s)=F(3n/s)=F(n/s)$ unless $n/s\in G_3$. We sum over $s\mid n$ and take
+the mean of each term.
+
+The middle term is the defect $d_s(9n)$ at the pair $(s,9n)$. Since $s$ is prime to $3$, the substitution $m=9n$ turns the mean
+over $W$ into at most $9$ times the mean of $\sum_{s\mid m}d_s(m)$ over $9W$. The total defect was bounded on $W$, and the two
+windows differ only at their ends, where $\sum_{s\mid m}d_s(m)\le R(m)$ and $\sum_{N_2<m\le9N_2}R(m)/m\ll M$. So the middle term
+contributes $\ll M(\Delta+\ep_W)$. The third term contributes at most $M(\mu_W(G_3)+\ep_W)$ by \eqref{eq:dilation}. The first term,
+summed over $s\mid n$, is $R(n)1[3n\in E_3]$, and
+\[
+\E_W\big[R\,1_{3n\in E_3}\big]\le2M\,\mu_W\{n:\ 3n\in E_3\}+\E_W\big[R\,1_{R>2M}\big],\qquad R\,1_{R>2M}\le\frac{2(R-M)^4}{M^3}.
+\]
+By the fourth moment this is $\ll M\delta'+J^2/M^3\ll M\delta'$.
+
+\emph{Local constancy.} We show $D_W(1)\ll\delta'$. First take $n\not\equiv2\bmod3$, so that $n-1\in U$ and $n/s\in U$ for every
+$s\in T$ dividing $n$. For such $s$ consider the chain
+\[
+F(n-1)=f(n-1)=f(n/s)=F(n/s)=F(n).
+\]
+Its four equalities hold unless, in this order, $n-1\in G_1$, the pair $(s,n)$ is a defect, $n/s\in G_1$, or $F(n/s)\ne F(n)$. So if
+$F(n-1)\ne F(n)$ and $n-1\notin G_1$, each of the $R(n)$ divisors $s$ fails in one of the last three ways, and therefore
+\[
+1[F(n)\ne F(n-1)]\le1_{G_1}(n-1)+1[R(n)<M/2]+\frac2M\Big(\sum_{s\mid n}d_s(n)+\sum_{s\mid n}1_{G_1}(n/s)+\bad_T(n)\Big).
+\]
+The $n$ with $R(n)<M/2$ have measure $\ll\E_W(R-M)^4/M^4\ll J^{-2}$, and the other terms have mean $\ll\delta'$ by what was shown
+above. Now take $n\equiv2\bmod3$. Then
+\[
+F(n-1)=F(2n-2)=F(2n-1)=f(2n-1)=f(n)=F(n).
+\]
+The first equality holds unless $n-1\in G_2$. The second is the case just treated, applied at $2n-1\equiv0\bmod3$. The last three
+hold unless $2n-1\in G_1$, $n\in E_2$ or $n\in G_1$. The map $n\mapsto2n-1$ costs a factor $2$ in measure. So $D_W(1)\ll\delta'$.
+
+\emph{Longer shifts.} Doubling reaches longer shifts:
+\[
+D_W(2h)\le D_W(h)+C\delta'\qquad(h\le N_1^{0.01}).
+\]
+Indeed, for even $n=2m$, $F(2m+2h)\ne F(2m)$ forces $m\in G_2$, $m+h\in G_2$ or $F(m+h)\ne F(m)$, and the even $n$ in $W$ are the
+doubles of the $m\in W/2$, with half the weight. For odd $n$, compare $n$ and $n+2h$ with $n-1$ and $n+2h-1$, at cost $2D_W(1)$.
+Since also $D_W(h+h')\le D_W(h)+D_W(h')+\ep_W$, following the binary digits of $h$ gives $D_W(h)\ll(1+\log h)\delta'$.
+
+\emph{Bootstrap.} It remains to bound $\Delta$. Cauchy-Schwarz with the plain variance gives only $\Delta\ll J^{-1/2}$, and then
+part 2 holds only for $h=(\log N_1)^{o(1)}$. Section~\ref{sec:fast} needs $h$ up to large powers of $\log N_1$, so we feed local
+constancy back into $\Delta_a$. In $\E_W[1_{n\equiv a}f(n-1)(M-R(n))]$ we make four moves:
+\begin{itemize}
+\item replace $f(n-1)$ by $F(n-1)$, at cost $\mu_W(G_1)$;
+\item shift $n\mapsto n+54i$ for $1\le i\le H=J^6$, which leaves the class of $n$ unchanged;
+\item replace $F(n+54i-1)$ by $F(n-1)$, at cost $D_W(54i)$;
+\item average over $i$.
+\end{itemize}
+By H\"older, each replacement costs $(\text{measure})^{3/4}(\E(R-M)^4)^{1/4}$, and what remains is bounded by the smoothed variance in
+\eqref{eq:TK}. With $y=\max(\mu_W(G_1),\max_{h\le54J^6}D_W(h))\ll\delta'\log J$ and $M\asymp J$ this gives
+\[
+\Delta\ll J^{-2}+J^{-1/2}y^{3/4}+\ep_W,\qquad\text{hence}\qquad \delta'\le A_0+b_0\,\delta'^{3/4}
+\]
+with $A_0\ll J^{-2}+\ep_W$ and $b_0\ll J^{-1/2}(\log J)^{3/4}$. All these quantities are finite numbers attached to the window, and
+$u\le A_0+b_0u^{3/4}$ implies $u\le2A_0+16b_0^4$. Therefore $\delta'\ll J^{-2}(\log J)^3+\ep_W\ll\delta_0(N_1)$, which proves parts
+1 and 2. With second moments instead of fourth moments the same argument ends at $\delta'\ll(\log J)/J$, too weak for part 2.
+
+\emph{Part 3.} Now $S$ is a single family, and $m_S$ has no lower bound. First, the defect
+$\E_W\sum_{s\mid n}(f(n/s)-f(n-1))$ is small: by \eqref{eq:dilation} it equals $\E_W[f(n-1)(m_S-r_S(n))]$ up to $2m_S\ep_W$, and the
+shift argument of the bootstrap, with $H=\lfloor\log N_1\rfloor$ and $y$ now a bound for $\mu_W(G_1)$ and for $D_W(h)$ with
+$h\le100\log N_1$, bounds that by $\ll y^{3/4}+\ep_W+o(1)$. This uses the fourth moment
+$\E_Wr_S^4\ll1$, the smoothed variance \eqref{eq:TK} with $J=1$, and $D_W(h)$ for $h\le100\log N_1$, which part 2 provides. Then the
+three-term bound for $1[F(n)\ne F(n/s)]$ above applies, with one change. The first term summed over $s$ is $\E_W[r_S1_{3n\in E_3}]$.
+For $\bad_T$ we split at $R>2M$, which needs $M$ to be large. Here $m_S$ may be small, so we use H\"older instead:
+\[
+\E_W[r_S1_{3n\in E_3}]\le\mu_W\{n:\ 3n\in E_3\}^{3/4}\big(\E_Wr_S^4\big)^{1/4},
+\]
+which is small by part 1. The third term is at most $m_S(\mu_W(G_3)+\ep_W)$. So $\E_W[\bad_S]=o(1)$.
+\end{proof}
+
+\section{Extremal windows}\label{sec:extremal}
+
+Rigidity under elements below $\exp\sqrt{\log N_1}$ cannot see waves. Removing them needs dilation by $s=N_1^\chi$ with $\chi$ fixed,
+and such a dilation moves a window by a distance comparable to its length, so \eqref{eq:dilation} no longer compares $\E_{W/s}F$
+with $\E_WF$. This section replaces that comparison by extremality: on a window where the mean of $F$ is nearly as large as it can
+be, dilation cannot lower the mean much, and this forces invariance under macroscopic families.
+
+Fix $\eta\in(0,1/1000]$ and let
+\[
+\beta=\lim_{N\to\infty}\ \sup_{W\in\cW_\eta(N)}\E_WF ,
+\]
+the limit of a nonincreasing sequence.
+
+\begin{definition}\label{def:extremal}
+Let $\delta\ge0$. A window $W=(N_1,N_2]$ with $\eta\log N_1\le|W|\le4\eta\log N_1$ is \emph{$\delta$-extremal} if
+$\E_WF\ge\beta-\delta$ and $\E_{W'}F\le\beta+\delta$ for every $W'\in\cW_\eta(N_1^{1/2})$.
+\end{definition}
+
+The last condition says that no window at scale $N_1^{1/2}$ or above beats $\beta$ by more than $\delta$. By the definition of $\beta$
+it holds once $N_1$ is large in terms of $\delta$.
+
+\begin{proposition}\label{prop:extremal}
+\begin{enumerate}[label=(\roman*)]
+\item For every $\delta>0$ and $N$ there is a window $W\in\cW_\eta(N)$ with $|W|\le2.1\eta\log N_1$ and $\E_WF\ge\beta-\delta$.
+\item Let $\tau\in(0,1/100]$ and $\chi\in[0.3,0.46]$. Let $W$ be $\delta$-extremal with $N_1$ sufficiently large in terms of
+$\eta$ and $\tau$, and let $S$ be a macroscopic family $\cM(\tau,N_1^\chi)$. Then
+\[
+\E_W[\bad_S]\le(2\delta+o(1))\,m_S,\qquad \E_{W/N_1^\chi}F\ge\beta-\delta-\frac{2\tau}\eta-o(1).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Suppose every window of $\cW_\eta(N)$ with $|W|\le2.1\eta\log N_1$ had mean below $\beta-\delta$. Cut any window of
+$\cW_\eta(N)$ from the left into pieces of length $\eta$ times the logarithm of their left end, the last one of length at most $2.1$
+times that. Each piece has mean below $\beta-\delta$, so the whole window does too. This contradicts the definition of $\beta$.
+
+(ii) Since $F$ takes the values $0$ and $1$, counting the three possibilities for each $s\mid n$ gives
+\[
+\bad_S(n)=\sum_{s\in S,\ s\mid n}F(n/s)-F(n)\,r_S(n)+2\,\mathrm{Bad}^+(n),\qquad \mathrm{Bad}^+(n)=\#\{s\mid n:\ F(n)>F(n/s)\}.
+\]
+We bound the three terms on the right.
+
+\emph{Dilation cannot raise $F$.} For $n=sy$ we have $F(sy)=f(3sy)=f(9sy-1)$ unless $3n\in E_3$. Next $f(9sy-1)\le f(9y)$ by
+\eqref{eq:P}, which applies because $s\equiv2\bmod3$ and $s\ne9y$. Finally $f(9y)=F(3y)=F(y)$ unless $y\in G_3$. So $\mathrm{Bad}^+$
+lives on $\{3n\in E_3\}$ and on $\{n/s\in G_3\}$. All $s\in S$ are $N_1^{0.003}$-rough, so $r_S$ is bounded on $W$, and
+Proposition~\ref{prop:rigid}(1) on $W$ and on each $W/s\in\cW_\eta(N_1^{1/2})$ gives $\E_W\mathrm{Bad}^+=o(1)$.
+
+\emph{Extremality bounds the dilated mean from above.} Each $W/s$ lies in $\cW_\eta(N_1^{1/2})$, so by \eqref{eq:dilation}
+\[
+\E_W\sum_{s\mid n}F(n/s)=\sum_{s\in S}\frac1s\E_{W/s}F\le m_S(\beta+\delta).
+\]
+
+\emph{Tur\'an-Kubilius bounds $\E_W[Fr_S]$ from below.} For one family of small mass $m_S\asymp\tau$ the variance of $r_S$ is about
+$m_S$, which is not small compared with $m_S^2$. Local constancy repairs this. Replace $F(n)$ by $F(n+h)$ for $h\le
+H=\lfloor\log N_1\rfloor$, at cost $\ll\max_hD_W(h)$; average over $h$; and use the smoothed bound \eqref{eq:TK} with $J=1$, which
+applies because all $s$ are below $N_1^{1/2}$. This gives
+\[
+\E_W[Fr_S]\ge m_S\E_WF-O(H^{-1/2})-o(1)\ge m_S(\beta-\delta)-o(1).
+\]
+
+The three bounds give the first claim, since $m_S\ge c_0\tau$ is bounded below. For the second, $\bad_S\ge0$ gives
+$\sum_ss^{-1}\E_{W/s}F\ge\E_W[Fr_S]-2\E_W\mathrm{Bad}^+$, and for $Y=N_1^\chi\le s\le Y^{1+\tau}$, \eqref{eq:move} applied to the window $W/Y$ and $c=s/Y$ gives
+\[
+|\E_{W/s}F-\E_{W/Y}F|\le\frac{\log(s/Y)+s/N_1}{|W|}\le\frac{\tau\chi\log N_1}{\eta\log N_1}+o(1)\le\frac\tau\eta+o(1),
+\]
+which is within the $2\tau/\eta$ of the statement.
+\end{proof}
+
+So on an extremal window, $F(n)=F(n/s)$ for most $n$ and most $s$ in a macroscopic family, and the dilated window $W/N_1^\chi$ is
+again nearly extremal. The next two sections use both facts.
+
+\section{Fast waves: the high band}\label{sec:fast}
+
+This section shows that on an extremal window $F$ is close in mean square to a smoothing of itself on the logarithmic scale, at the
+scale $N_1^{-0.59}$. In the language of Section~\ref{sec:idea}, it excludes waves with frequency between about $N^{0.58}$ and
+$N/(\log N)^C$; waves above $N/(\log N)^C$ were already excluded by local constancy. Section~\ref{sec:slow} needs this because it
+shifts functions by the numbers $\log s$, and only a smoothed function changes continuously under such shifts. A smoothing at a
+scale coarser than the spacing of the numbers $\log s$ turns each good $s$ into a whole interval of good shifts.
+
+\subsection{Statement}
+Let $g$ be a smooth bump supported on $[1,4]$ with $\sum_kg(x/2^k)=1$ for $x\ge4$. For $N$ a power of $2$ put
+\[
+F_N(t)=\sum_ng(n/N)F(n)n^{-1-it},\qquad \Band_N=\{t:\ N^{0.58}\le|t|\le N/\Hf\},
+\]
+and let $\cN(W)$ be the set of powers of $2$ with $4N_1\le N$ and $16N\le N_2$; it has at most $2|W|$ elements. The smoothing of $F$ at
+scale $1/\Gamma$ is
+\[
+\Fb_\Gamma(x)=\sum_n\frac{F(n)}n\,\psi_\Gamma(x-\log n),
+\]
+the average of $F(\lfloor e^u\rfloor)$ over $|u-x|\le1/\Gamma$ with Fej\'er weight. It is $4\Gamma$-Lipschitz and at most $1+o(1)$ for
+$x\ge\log N_1+1$.
+
+\begin{proposition}\label{prop:fast}
+Fix $\eta\in(0,1/1000]$. There is $C=C(\eta)$ such that every $\delta$-extremal window $W$ with $N_1$ sufficiently large in terms of
+$\eta$ satisfies
+\[
+\int_{\log N_1+3}^{\log N_2-3}\big(F(\lfloor e^x\rfloor)-\Fb_\Gamma(x)\big)^2dx\le(C\delta+o(1))\,|W|,\qquad \Gamma=N_1^{0.59}.
+\]
+\end{proposition}
+
+The key estimate is a bound for the mean square of $F_N$ over the band:
+\begin{equation}\label{eq:bandsum}
+\sum_{N\in\cN(W)}\int_{\Band_N}|F_N(t)|^2dt\le(C\delta+o(1))\,|W| .
+\end{equation}
+
+\subsection{Reduction to \texorpdfstring{\eqref{eq:bandsum}}{the band estimate}}
+We compare $F$ with two smoothings, one very fine and one at scale $1/\Gamma$, and use Plancherel for the difference. For $r>0$
+let
+\[
+\mathrm{Sm}_N(r)(x)=\sum_ng(n/N)\,\frac{F(n)}n\,\psi_r(x-\log n),
+\]
+a function whose Fourier transform is $\sinc^2(t/2r)F_N(t)$. For $x$ in the range of Proposition~\ref{prop:fast} we have
+$F(\lfloor e^x\rfloor)=\sum_{N\in\cN(W)}g(e^x/N)F(\lfloor e^x\rfloor)$ and $\Fb_\Gamma=\sum_{N\in\cN(W)}\mathrm{Sm}_N(\Gamma)$, and
+at most four $N$ contribute at each $x$. So it suffices to bound, for each scale $N$, the mean square of
+$g(e^x/N)F(\lfloor e^x\rfloor)-\mathrm{Sm}_N(\Gamma)(x)$.
+
+\emph{The fine scale.} Take $r=N/H'$ with $H'=\Hf\log N_1$. The kernel $\psi_r(x-\log n)$ vanishes unless $|n-e^x|\le20H'$, its
+sum against $1/n$ is $1+O(1/H')$, and on its support $g(n/N)$ differs from $g(e^x/N)$ by $O(H'/N)$. With $m=\lfloor e^x\rfloor$
+this gives
+\[
+\big|\mathrm{Sm}_N(N/H')(x)-g(e^x/N)F(m)\big|\ll\frac1{H'}\Big(1+\sum_{|h|\le20H'}|F(m+h)-F(m)|\Big).
+\]
+Squaring and integrating over $x$, the mean square of the left side is $\ll H'^{-2}+\max_{h\le21H'}D_W(h)$ per unit length, which is
+$o(1)$ by Proposition~\ref{prop:rigid}(2).
+
+\emph{The coarse scale.} By Plancherel, the difference between the smoothings at $r=N/H'$ and at $r=\Gamma$ has mean square
+\[
+\frac1{2\pi}\int\big(\sinc^2(tH'/2N)-\sinc^2(t/2\Gamma)\big)^2|F_N(t)|^2dt .
+\]
+The weight is at most $(N^{0.58}/\Gamma)^2$ for $|t|<N^{0.58}$, and this is a negative power of $N_1$ because
+$N\le N_2\le N_1^{1.004}$. The weight is $\ll(N/H'|t|)^4$ for $|t|>N/\Hf$. With the mean value theorem, the first range contributes
+$o(1)$ and the second $\ll(\Hf/H')^4=(\log N_1)^{-4}$. So only $\Band_N$ contributes more than $o(1)$ per scale. Summing over the
+$\le2|W|$ scales gives Proposition~\ref{prop:fast} from \eqref{eq:bandsum}.
+
+\subsection{The approximate identity}
+The proof of \eqref{eq:bandsum} follows Matom\"aki and Radziwi\l\l{} \cite{MR}. Where they factor out a prime using
+multiplicativity, we factor out a rough element of $A$ using rigidity, and the price is an error term controlled by $\bad_S$. For a
+finite set $S$ define
+\[
+\Err^S_N(t)=F_N(t)-\frac1{m_S}\sum_{s\in S}s^{-1-it}F_{N/s}(t)=\sum_ng(n/N)\,e_S(n)\,n^{-1-it},
+\]
+\[
+e_S(n)=\frac1{m_S}\Big(F(n)\big(m_S-r_S(n)\big)+\sum_{s\in S,\ s\mid n}\big(F(n)-F(n/s)\big)\Big).
+\]
+The first part of $e_S$ measures the failure of Tur\'an-Kubilius, and the second the failure of rigidity.
+
+\begin{lemma}\label{lem:identity}
+Let $W$ be a window with $|W|\ge1$ and $N_1$ sufficiently large. Let $S$ be a family at level $z\ge3$ whose elements are at most
+$N_1^{0.49}$, and let $1\le H\le N_1^{0.001}$ be an integer. Put
+$y=\max_{h\le8H}D_W(h)$, and let $V$ bound the fourth moments $\E_W(m_S-r_S(\cdot+h))^4$ for $h\le8H$. Then
+\[
+\sum_{N\in\cN(W)}\int_{|t|\le N/H}|\Err^S_N(t)|^2dt\ll\frac{|W|}{m_S^2}\Big(\frac1H+N_1^{-0.01}+\sqrt{yV}+\E_W[r_S\,\bad_S]\Big).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $m=m_S$ and $r=r_S$. Fix $N\in\cN(W)$ and put $c_n=g(n/N)/n$, so that $c_n$ is supported on $N<n<4N$, with $0\le c_n\le1/N$
+and $|c_{n+h}-c_n|\ll h/N^2$. Split $m\,e_S=e_1+e_2$ with $e_1(n)=F(n)(m-r(n))$ and $e_2(n)=\sum_{s\mid n}(F(n)-F(n/s))$. We bound
+the two parts of $m\Err^S_N$ separately.
+
+\emph{The rigidity part.} The sum $e_2(n)$ has $\bad_S(n)$ nonzero terms, each $\pm1$, so $e_2(n)^2\le\bad_S(n)^2\le r(n)\bad_S(n)$.
+The mean value theorem with $T=N/H\le N$ gives
+\[
+\int_{|t|\le N/H}\Big|\sum_nc_ne_2(n)n^{-it}\Big|^2dt\ll N\sum_nc_n^2e_2(n)^2\le\sum_{N<n<4N}\frac{r(n)\bad_S(n)}n .
+\]
+The ranges $(N,4N)$ with $N\in\cN(W)$ lie in $W$, and each $n$ lies in at most two of them. So the sum over $N$ is at most
+$2|W|\,\E_W[r\,\bad_S]$.
+
+\emph{The Tur\'an-Kubilius part.} Put $a(n)=c_ne_1(n)$ and $T=N/H$. Gallagher's lemma gives
+\[
+\int_{-T}^T\Big|\sum_na(n)n^{-it}\Big|^2dt\ll T^2\int_0^\infty\Big|\sum_{y<n\le e^{1/T}y}a(n)\Big|^2\frac{dy}y .
+\]
+Only $y\in[N/2,4N]$ contribute. For such $y$ put $p=\lfloor y\rfloor$. The interval $(y,e^{H/N}y]$ has length at most $5H$, so it
+contains exactly the integers $p+1,\dots,p+\ell$ for some $\ell=\ell(y)\le8H$. As $y$ runs over $[p,p+1)$ the number $\ell(y)$ takes at most
+four consecutive values $\ell_p,\dots,\ell_p+3$, and $\ell_p$ is nondecreasing in $p$. We simplify the inner sum $\sum_{h\le\ell}a(p+h)$ in two
+steps. First replace $c_{p+h}$ by $c_p$. Since $|e_1|\ll|S|$, this changes the inner sum by $O(H^2|S|/N^2)$. Second, write
+$F(p+h)=F(p)+(F(p+h)-F(p))$ and use Cauchy-Schwarz on the second part:
+\[
+\Big|\sum_{h\le\ell}F(p+h)\big(m-r(p+h)\big)\Big|^2\le2\Big|\sum_{h\le\ell}\big(m-r(p+h)\big)\Big|^2+2\ell\sum_{h\le\ell}1[F(p+h)\ne
+F(p)]\,\big(m-r(p+h)\big)^2 .
+\]
+Since $T^2c_p^2\le H^{-2}$ and $c_p=0$ outside $N<p<4N$, the integral is
+\begin{equation}\label{eq:gallagher}
+\ll\frac1{H^2}\sum_{N<p<4N}\frac1p\max_\ell\ \ell^2\Big(\frac1\ell\sum_{h\le\ell}r(p+h)-m\Big)^2+\frac1H\,\Sigma_N+\frac{H^2|S|^2}{N^2},
+\end{equation}
+where the maximum is over the at most four values of $\ell$ that belong to $p$, and
+\[
+\Sigma_N=\sum_{h\le8H}\ \sum_{N<p<4N}1[F(p+h)\ne F(p)]\,\frac{(m-r(p+h))^2}p .
+\]
+In the first term of \eqref{eq:gallagher}, bound the maximum by the sum over the four values $\ell=\ell_p+i$, $i<4$. For fixed
+$i$, the integers $p$ with a given value of $\ell_p+i$ form an interval $I$; there are $O(H)$ such intervals, and their
+logarithmic lengths $|I|$ add up to $O(1)$. On one such interval the smoothed variance of Lemma~\ref{lem:TK} with $J=1$, $h=1$ and $\ell$ in place of $H$ gives
+\[
+\sum_{p\in I}\frac1p\Big(\frac1\ell\sum_{h\le\ell}r(p+h)-m\Big)^2\ll\frac{|I|}\ell+\frac{|S|^2}N .
+\]
+Multiplying by $\ell^2\le64H^2$ and summing over the intervals, the first term of \eqref{eq:gallagher} is
+$\ll H^{-2}(H+H^3|S|^2/N)=1/H+H|S|^2/N$.
+
+\emph{Summing over $N$.} There are at most $2|W|$ scales, and $H|S|^2/N\le N_1^{-0.01}$, because $|S|\le N_1^{0.49}$,
+$H\le N_1^{0.001}$ and $N\ge4N_1$. For the middle term of \eqref{eq:gallagher}, each $p$ lies in at most two ranges, and for each $h\le8H$
+Cauchy-Schwarz gives
+\[
+\sum_{p\in W}1[F(p+h)\ne F(p)]\,\frac{(m-r(p+h))^2}p\le|W|\Big(D_W(h)\,\E_W\big(m-r(\cdot+h)\big)^4\Big)^{1/2}\le|W|\sqrt{yV}.
+\]
+So $\sum_N\Sigma_N/H\le16|W|\sqrt{yV}$. Dividing by $m^2$ gives the lemma.
+\end{proof}
+
+We use two families, a small one and a large one. With the polylogarithmic level $\zf=(\log N_1)^{2\cdot10^5}$ of
+Section~\ref{subsec:constants} they are
+\[
+\Sf=\cB(\zf),\qquad \Ss=\cM(1/100,N_1^{0.45}),
+\]
+a block at polylogarithmic scale and a macroscopic family. We write $\Err^\flat_N$ and $\Err^\sharp_N$ for $\Err^S_N$ with $S=\Sf$
+and $S=\Ss$, and apply Lemma~\ref{lem:identity} with $H=\Hf=\zf^{200}$. Then $y=o(1)$ by Proposition~\ref{prop:rigid}(2), because $8\Hf$ is a
+power of $\log N_1$.
+
+For $\Sf$ the error is $o(|W|)$. The fourth moment bound of Lemma~\ref{lem:TK} for one family gives $V\ll1$. The function
+$r_{\Sf}$ is not bounded pointwise, since $\Sf$ is only $\zf$-rough, so $\E_W[r_{\Sf}\bad_{\Sf}]$ needs one more step. For
+$0\le b\le r$ and $u>0$,
+\[
+rb\le\frac u2+\frac u2r^4+\frac b{2u},
+\]
+because $rb=(r\sqrt b)\sqrt b\le\frac u2r^2b+\frac b{2u}$ and $r^2b\le r^3\le1+r^4$. Hence
+$\E_W[r_{\Sf}\bad_{\Sf}]\le u(1+\E_Wr_{\Sf}^4)+\E_W[\bad_{\Sf}]/(2u)$. The last mean is $o(1)$ by Proposition~\ref{prop:rigid}(3),
+which applies because $\zf^{200}\le\exp\sqrt{\log N_1}$. Choosing $u$ small and then $N_1$ large makes the whole bound $o(1)$.
+
+For $\Ss$ the error is at most $(C\delta+o(1))|W|$. Here $r_{\Ss}$ is bounded pointwise. So $V\ll1$, and by
+Proposition~\ref{prop:extremal}(ii) with $\chi=0.45$,
+\[
+\E_W[r_{\Ss}\bad_{\Ss}]\ll\E_W[\bad_{\Ss}]\le(2\delta+o(1))\,m_{\Ss}.
+\]
+
+The proof of \eqref{eq:bandsum} now splits $\Band_N$ into frequencies where the short Dirichlet polynomials of $\Sf$ are small and
+an exceptional set where they are not.
+
+\subsection{Step 1: off the exceptional set}
+This step uses $\Sf$. Recall $\xi=(\log N_1)^{100}$. Group $\Sf$ into cells: the cell of $s$ is $\nu(s)=\lfloor\xi\log s\rfloor$, and
+\[
+P_\nu(t)=\sum_{s\in\Sf,\ \nu(s)=\nu}s^{-1-it},\qquad N_\nu=Ne^{-\nu/\xi}.
+\]
+There are at most $M_0=200\,\xi\log\zf+1$ cells. Sorting the sum in $\Err^\flat_N$ by cells gives the exact identity
+\[
+F_N=\frac1{m_{\Sf}}\sum_\nu P_\nu(t)F_{N_\nu}(t)+\mathrm{Cell}_N(t)+\Err^{\flat}_N(t),\qquad
+\mathrm{Cell}_N(t)=\frac1{m_{\Sf}}\sum_{s\in\Sf}s^{-1-it}\big(F_{N/s}-F_{N_{\nu(s)}}\big)(t).
+\]
+The term $\mathrm{Cell}_N$ is small. Inside a cell, $N/s$ and $N_{\nu(s)}$ differ by a factor in $[1,e^{1/\xi})$, and $g$ is
+Lipschitz. So $\mathrm{Cell}_N$ is a Dirichlet polynomial supported on $(N,8N)$ whose coefficient at $n$ is
+$\ll\xi^{-1}r_{\Sf}(n)/n$. By the mean value theorem and the fourth moment of Lemma~\ref{lem:TK},
+\[
+\sum_{N\in\cN(W)}\int_{|t|\le N/\Hf}|\mathrm{Cell}_N|^2\ll\xi^{-2}\sum_{n\in W}\frac{r_{\Sf}(n)^2}n\ll\xi^{-2}|W| .
+\]
+Now let
+\[
+\cE=\{t:\ |P_\nu(t)|>(\log N_1)^{-200}\text{ for some }\nu\}
+\]
+be the exceptional set of frequencies. Off $\cE$, Cauchy-Schwarz over the cells gives
+\[
+\Big|\frac1{m_{\Sf}}\sum_\nu P_\nu F_{N_\nu}\Big|^2\ll M_0\,(\log N_1)^{-400}\sum_\nu|F_{N_\nu}|^2 ,
+\]
+and the mean value theorem gives $\int_{|t|\le N/\Hf}|F_{N_\nu}|^2\ll1$, because every $s\in\Sf$ is at most $\zf^{200}=\Hf$, so that
+the length $N_\nu$ of $F_{N_\nu}$ is at least the range $N/\Hf$ of $t$. The total is
+$\ll M_0^2(\log N_1)^{-400}\ll(\log N_1)^{-200}(\log\log N_1)^2=o(1)$ per scale. The threshold $(\log N_1)^{-200}=\xi^{-2}$ is
+chosen to beat the number of cells. Altogether, with $|a+b+c|^2\le3(|a|^2+|b|^2+|c|^2)$,
+\begin{equation}\label{eq:offE}
+\sum_{N\in\cN(W)}\int_{\{|t|\le N/\Hf\}\setminus\cE}|F_N|^2\le o(|W|)+3\sum_{N\in\cN(W)}\int_{|t|\le N/\Hf}|\Err^\flat_N|^2=o(|W|).
+\end{equation}
+
+\subsection{Step 2: the exceptional set is sparse}
+This is a large-values estimate. It is needed because Step~3 can only handle few frequencies. It is also the step that fixes the
+size of $\zf$: the exponent $2\cdot10^5$ is chosen so that the bound below is a small power of $N$.
+
+\begin{lemma}\label{lem:largevalues}
+Let $N_1$ be sufficiently large and $N\in[N_1,N_1^{1.01}]$, and define $\cE$ from a block $\Sf=\cB(\zf)$ as above. There is a set
+$\cI$ of at most $N^{0.006}$ integers such that $\lfloor t\rfloor\in\cI$ for every $t\in\cE$ with $|t|\le N$.
+\end{lemma}
+
+\begin{proof}
+Write $\mathcal L=\log N_1$ and $\delta_*=\mathcal L^{-200}$. We claim that for each cell $\nu$, every $1$-separated set
+$\cT\subset[-N,N]$ on which $|P_\nu|>\delta_*$ has at most $N_1^{3.2\cdot10^{-5}}\mathcal L^{O(1)}$ points. The lemma follows from the
+claim. Let $\cI$ be the set of integers $\lfloor t\rfloor$ with $t\in\cE$, $|t|\le N$, and pick one such $t$ for each element of
+$\cI$. The chosen points whose integer parts have the same parity are $1$-separated, and each of them is a large value of one of
+the $M_0$ cell polynomials. So $|\cI|\le2M_0N_1^{3.2\cdot10^{-5}}\mathcal L^{O(1)}\le N^{0.006}$.
+
+To prove the claim, fix a nonempty cell and put $a=e^{\nu/\xi}$. The cell lies in $[a,ae^{1/\xi})$, and $a\ge\zf^{99}$ because every
+element of a block $\cB(\zf)$ is at least $\zf^{100}$. By the third bound of \eqref{eq:families} the cell has mass
+$\sum1/s\ll1/(\xi\log\zf)\le1$. Let $k\ge1$ be least with $a^k\ge N$. Then
+\[
+P_\nu(t)^k=\sum_nc(n)\,n^{-1-it},
+\]
+where $c(n)$ is the number of ordered $k$-tuples from the cell with product $n$. Three facts about $c$ are needed.
+\begin{itemize}
+\item It is supported on $[a^k,a^ke^{k/\xi})\subset[a^k,2a^k]$, because $k\le\mathcal L\le\xi/2$.
+\item $\sum_nc(n)/n$ is the $k$-th power of the mass of the cell, so it is at most $1$.
+\item $c(n)\le c_{\max}=(200k+1)^{200(k-1)}$. Indeed $n$ has fewer than $200k$ prime factors, each of the first $k-1$ entries of a
+tuple is a divisor of $n$ with fewer than $200$ prime factors, and the last entry is determined by the others.
+\end{itemize}
+The discrete mean value theorem applies to $P_\nu^k$, whose length $a^k$ is at least $N$. Its coefficients satisfy
+\[
+\sum_n\frac{c(n)^2}{n^2}\le\frac{c_{\max}}{a^k}\sum_n\frac{c(n)}{n}\le\frac{c_{\max}}{a^k},
+\]
+so
+\[
+|\cT|\,\delta_*^{2k}\le\sum_{t\in\cT}|P_\nu(t)|^{2k}\ll(N+a^k)\log(2a^k)\,\frac{c_{\max}}{a^k}\ll c_{\max}\,\mathcal L .
+\]
+It remains to evaluate the two factors. Since $\log a\ge99\log\zf=1.98\cdot10^7\log\mathcal L$ and $(k-1)\log a<\log
+N\le1.01\mathcal L$, we have $k-1\le1.01\mathcal L/(1.98\cdot10^7\log\mathcal L)$. Hence
+\[
+\delta_*^{-2k}=\mathcal L^{400k}\le\mathcal L^{400}\,N_1^{2.1\cdot10^{-5}},\qquad
+c_{\max}=e^{200(k-1)\log(200k+1)}\le N_1^{1.1\cdot10^{-5}},
+\]
+where the second bound uses $\log(200k+1)\le1.01\log\mathcal L$. This proves the claim.
+\end{proof}
+
+\subsection{Step 3: on the exceptional set}
+This step uses $\Ss$. By Cauchy-Schwarz with weights $1/s$,
+\begin{equation}\label{eq:FNsq}
+|F_N|^2\le2|\Err^{\sharp}_N|^2+\frac2{m_{\Ss}}\sum_{s\in\Ss}\frac1s|F_{N/s}|^2 .
+\end{equation}
+For $s\in\Ss$ and $N\in\cN(W)$ the polynomial $F_{N/s}$ has length $Y=N/s\in[N_1^{0.5455},N_1^{0.555}]$, and $t\in\Band_N$
+satisfies $Y^{1.03}\le|t|\le Y^{1.86}$; also $N^{0.006}\le Y^{0.012}$. So $F_{N/s}$ is evaluated beyond its length, at few points.
+Lemma~\ref{lem:fewfreq} below bounds it there. It is an inequality of Hal\'asz-Montgomery type with a gain from local constancy,
+and it rests on the following bound for inner products of shifted Dirichlet monomials.
+
+\begin{lemma}[Gram bound]\label{lem:gram}
+Let $Y$ be large, let $0\le j,j'\le\log Y$ be integers, and let $Y^{1.03}\le|t|,|t'|\le Y^{1.86}$. Then
+\[
+\Big|Y\sum_yg\Big(\frac{y-j}Y\Big)g\Big(\frac{y-j'}Y\Big)(y-j)^{-1-it}(y-j')^{-1+it'}\Big|\ll\frac{1_{j=j'}}{(1+|t-t'|)^2}+Y^{-0.015}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $u=t'-t$, $\varpi=(j-j')/Y$ and $q(v)=g(v)/v$. The left side equals $|Y^{-1}\sum_y\Psi((y-j')/Y)|$ with
+\[
+\Psi(v)=q(v-\varpi)\,q(v)\,e^{i\varphi(v)},\qquad\varphi(v)=u\log v+t\big(\log v-\log(v-\varpi)\big).
+\]
+The second part of the phase is about $t\varpi/v$, and $|t\varpi|\le Y^{0.86}\log Y$.
+
+\emph{Case $|u|\le Y^{0.9}$.} On the support of $\Psi$ we have $\varphi'\ll|u|+|t\varpi|\ll Y^{0.9}$, so $\int|\Psi''|\ll Y^{1.8}$,
+and Euler-Maclaurin for the function $y\mapsto\Psi((y-j')/Y)$ gives
+\[
+\frac1Y\sum_y\Psi\Big(\frac{y-j'}Y\Big)=\int\Psi(v)\,dv+O(Y^{-0.2}).
+\]
+If $j=j'$, then $\varpi=0$ and $\int\Psi=\int G(x)e^{iux}dx$ with $G(x)=q(e^x)^2e^x$, a smooth function with compact support. Two
+integrations by parts give $\ll(1+|u|)^{-2}$. If $j\ne j'$, then $|t\varpi|\ge Y^{0.03}$. In the variable $x=\log v$ the phase is
+$ux+t(x-\log(e^x-\varpi))$, whose second derivative $t\varpi e^x/(e^x-\varpi)^2$ has constant sign and size $\asymp|t\varpi|$.
+After conjugating if necessary, the second derivative test for integrals gives $\int\Psi\ll|t\varpi|^{-1/2}\le Y^{-0.015}$.
+
+\emph{Case $|u|>Y^{0.9}$.} Here we apply the second derivative test for sums directly. As a function of $y$ the phase
+$t'\log(y-j')-t\log(y-j)$ has second derivative
+\[
+-\frac u{(y-j')^2}+t\Big(\frac1{(y-j)^2}-\frac1{(y-j')^2}\Big),
+\]
+and the second part is $O(Y^{-1.14}\log Y)$, which is of smaller order than the first. So after conjugating if necessary the test
+applies with $\lambda\asymp|u|/Y^2\le1$, with amplitude bounds $G_0\ll Y^{-2}$ and $G_1\ll Y^{-3}$, on a range of length $\ll Y$.
+It bounds the sum by $\ll Y^{-2}(|u|^{1/2}+Y|u|^{-1/2})$. After multiplying by $Y$ this is $\ll|u|^{1/2}/Y+|u|^{-1/2}\ll
+Y^{-0.07}$, because $Y^{0.9}<|u|\le2Y^{1.86}$.
+\end{proof}
+
+\begin{lemma}[few frequencies]\label{lem:fewfreq}
+Let $Y$ be large, let $\cT$ be a $1$-separated set of at most $Y^{0.012}$ points with $Y^{1.03}\le|t|\le Y^{1.86}$, let $1\le
+H\le\log Y$ be an integer, and let $b:\N\to[0,1]$. Then
+\[
+\sum_{t\in\cT}\Big|\sum_yg(y/Y)\,b(y)\,y^{-1-it}\Big|^2\ll\frac1H+Y^{-0.003}+\frac1Y\sum_{Y/2<y\le8Y}\Big(b(y)-\frac1H\sum_{j<H}b(y+j)\Big)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $v_t(y)=g(y/Y)y^{-1-it}$ and $\langle a,a'\rangle=\sum_ya(y)\overline{a'(y)}$, so that the inner sum on the left is
+$\langle b,\bar v_t\rangle$. Write $b=(b-\tilde b)+\tilde b$ with the local average $\tilde b(y)=H^{-1}\sum_{j<H}b(y+j)$, and treat the two
+parts separately.
+
+\emph{The remainder.} By Lemma~\ref{lem:gram} with $j=j'=0$,
+$|\langle v_t,v_{t'}\rangle|\ll Y^{-1}((1+|t-t'|)^{-2}+Y^{-0.015})$. Since $\cT$ is $1$-separated and has at most $Y^{0.012}$
+points, each row of the Gram matrix sums to $\ll Y^{-1}$. Schur's test, applied to $b-\tilde b$ on the support $Y<y<4Y$ of the
+$v_t$, gives the last term of the lemma.
+
+\emph{The local average.} Substituting $n=y+j$,
+\[
+\sum_y\tilde b(y)v_t(y)=\sum_nb(n)\,w_t(n),\qquad w_t(n)=\frac1H\sum_{j<H}g\Big(\frac{n-j}Y\Big)(n-j)^{-1-it}.
+\]
+The inner product $\langle w_t,w_{t'}\rangle$ is $Y^{-1}H^{-2}$ times the sum over $j,j'<H$ of the quantities bounded in
+Lemma~\ref{lem:gram}. Only the $H$ diagonal pairs $j=j'$ have a main term, so
+\[
+|\langle w_t,w_{t'}\rangle|\ll\frac1Y\Big(\frac1{H(1+|t-t'|)^2}+Y^{-0.015}\Big),
+\]
+and each row sums to $\ll Y^{-1}(1/H+Y^{0.012-0.015})$. The vectors $w_t$ are supported on $Y<n<4Y+H$, where $\|b\|^2\le5Y$. Schur's test gives $\ll1/H+Y^{-0.003}$.
+\end{proof}
+
+The mechanism is that for $|t|\ge Y^{1.03}$ the shifted vectors $v_t(\cdot-j)$, $j<H$, are nearly orthogonal: the relative phase of
+two of them is about $t(j'-j)/y$, which runs through $\gg Y^{0.03}$ periods as $y$ runs over $[Y,4Y]$. So averaging over $H$ shifts
+divides the norm of $v_t$ by about $\sqrt H$. A pointwise bound would not suffice here. Local constancy gives only
+$|F_Y(t)|\ll(\log H)/H$ at a single $t$ beyond the length,
+while $\cE$ may have $N^{0.006}$ points. Matom\"aki and Radziwi\l\l{} have pointwise bounds for prime Dirichlet polynomials from the
+Vinogradov-Korobov zero-free region; for elements of $A$ nothing of the kind is available, so the cancellation has to be summed over
+the points of $\cE$.
+
+\begin{proof}[Proof of \eqref{eq:bandsum}]
+Cover $\cE\cap\Band_N$ by the unit intervals $[k,k+1)$, $k\in\cI$, of Lemma~\ref{lem:largevalues}. For each offset $\sigma\in[0,1)$
+the points $k+\sigma$ are $1$-separated, so Lemma~\ref{lem:fewfreq} applies to $F_{N/s}$, with $Y=N/s$, $b=F$ and
+$H=\lfloor\tfrac12\log N_1\rfloor$. Integrating over $\sigma$ bounds $\int_{\cE\cap\Band_N}|F_{N/s}|^2$ by the right side of
+Lemma~\ref{lem:fewfreq}. By Jensen's inequality its last term is at most
+\[
+\frac1Y\sum_{Y/2<y\le8Y}\frac1H\sum_{j<H}1[F(y+j)\ne F(y)] .
+\]
+Now insert this into \eqref{eq:FNsq} and sum over $N\in\cN(W)$. For fixed $s$ the ranges $(N/2s,8N/s]$ lie in $W/s$ and cover each
+$y$ at most five times, so the last term contributes $O(|W|\max_{j<H}D_{W/s}(j))$, which is $o(|W|)$ by
+Proposition~\ref{prop:rigid}(2) on $W/s\in\cW_\eta(N_1^{1/2})$. The terms $1/H+Y^{-0.003}$ contribute $O(|W|/\log N_1)$. Hence
+\[
+\sum_N\int_{\cE\cap\Band_N}|F_N|^2\le o(|W|)+2\sum_N\int_{|t|\le N/\Hf}|\Err^{\sharp}_N|^2\le(C\delta+o(1))|W|.
+\]
+Together with \eqref{eq:offE}, which covers $\Band_N\setminus\cE$, this proves \eqref{eq:bandsum}.
+\end{proof}
+
+\subsection*{Why both families}
+Step~1 applies the mean value theorem to $F_{N/s}$ over $|t|\le N/\Hf$, which costs $(N/\Hf+N/s)/(N/s)$, so there $s$ must be
+polylogarithmic. Cells at that scale make $k\approx\log N/\log\log N$ in Step~2, so the large-values bound only gives $|\cE|\le
+N^c$. On a set that large we need the gain of Step~3, which requires $|t|$ beyond $N/s$, so there $s$ must be macroscopic, and
+macroscopic families are only usable on extremal windows (Proposition~\ref{prop:extremal}). The band starts at $N^{0.58}$ because
+$N/s\le N_1^{0.555}$ for $s\ge N_1^{0.45}$, and $(N_1^{0.555})^{1.03}<N_1^{0.58}$.
+
+\section{Slow waves: the low band}\label{sec:slow}
+
+We now show that the extremal value $\beta$ is $0$. By Section~\ref{sec:fast}, $F$ is close to its smoothing $\Fb_\Gamma$ on extremal
+windows. Dilating by a macroscopic family moves the smoothing by $\log s$, and these shifts fill a set of positive measure at the
+resolution of the smoothing. A packing argument turns near-invariance under that set into near-invariance under every shift up to a
+long length $L$, so the smoothing is nearly constant over long ranges, and positive lower density forces the constant to be $0$.
+
+\begin{proposition}\label{prop:slow}
+$\beta=0$ for every $\eta\in(0,1/1000]$. Consequently, for every $\eta>0$,
+\[
+\sum_{n\in W}\frac{f(n)}n=o(|W|)
+\]
+uniformly over windows $W=(N_1,N_2]$ with $|W|\ge\eta\log N_1$, as $N_1\to\infty$.
+\end{proposition}
+
+\begin{proof}
+Fix $\gamma>0$; we show $\beta\le\gamma$. Following Section~\ref{subsec:constants}, choose $v$ small in terms of $\gamma$, then $\tau$
+small in terms of $\eta$, $v$ and $\gamma$, then $\delta$ small in terms of all of these. By Proposition~\ref{prop:extremal}(i) take a
+window $W$ with $|W|\le2.1\eta\log N_1$ and $\E_WF\ge\beta-\delta$, with $N_1$ so large that every window of $\cW_\eta(N_1^{0.3})$ has
+mean at most $\beta+\delta$. Then $W$ is $\delta$-extremal. Put
+\[
+Y=N_1^{0.4},\quad \ell=\log Y,\quad L=\tau\ell,\quad \tilde W=W/Y,\quad \Fb_W=\Fb_{N_1^{0.59}},\quad \Fb_{\tilde W}=\Fb_{N_1^{0.354}},
+\]
+and let $S$ be a macroscopic family $\cM(\tau,Y)$. Here $N_1^{0.354}=(N_1^{0.6})^{0.59}$ is the smoothing scale that
+Proposition~\ref{prop:fast} attaches to $\tilde W$, whose left end is $N_1^{0.6}$.
+
+\emph{Both windows are nearly extremal.} By Proposition~\ref{prop:extremal}(ii) with $\chi=0.4$, $\E_{\tilde W}F\ge\beta-2\delta-2\tau/\eta$.
+Also $|\tilde W|=|W|\le3.5\eta\log(N_1^{0.6})$, and every window of $\cW_\eta(N_1^{0.3})$ has mean at most $\beta+\delta$. So $\tilde W$ is
+$(2\delta+2\tau/\eta)$-extremal. Proposition~\ref{prop:fast} on $W$ and on $\tilde W$ gives
+\begin{equation}\label{eq:twoL2}
+\int_{\log W}\big(F(\lfloor e^x\rfloor)-\Fb_W(x)\big)^2dx\ll\delta|W|,\qquad\int_{\log \tilde W}\big(F(\lfloor e^x\rfloor)-\Fb_{\tilde W}(x)\big)^2dx\ll(\delta+\tau/\eta)|W|,
+\end{equation}
+up to $o(|W|)$, where $\log W$ denotes the range of $\log n$ for $n\in W$ with $3$ removed at each end.
+
+\emph{Step 1: transport.} We first show that shifting $\Fb_{\tilde W}$ by $\log s$ gives nearly $\Fb_W$, for most $s\in S$. Let
+$X\subset\log W$ be the interval left after removing a further $2L$ at the right end; since $\tau\le\eta/4$, its length is at least
+$|W|/2$. Put $\tilde X=X-\ell$ and
+\[
+d(u)=\frac1{|X|}\int_{\tilde X}\big|\Fb_W(x+u)-\Fb_{\tilde W}(x)\big|\,dx .
+\]
+For $x\in[\log z,\log(z+1))$ with $z$ an integer, the triangle inequality bounds $|\Fb_W(x+\log s)-\Fb_{\tilde W}(x)|$ by
+\[
+|\Fb_W(\log sz)-F(sz)|+1[F(sz)\ne F(z)]+|F(z)-\Fb_{\tilde W}(x)|
+\]
+plus a Lipschitz term $O(N_1^{0.59}/z)=o(1)$. Sum over $s$ with weights $1/s$. The first term becomes an average of
+$r_S(n)|\Fb_W(\log n)-F(n)|$ over $n\in W$, which Cauchy-Schwarz, the pointwise bound on $r_S$ and \eqref{eq:twoL2} control. The second
+is $\E_W[\bad_S]$, bounded by Proposition~\ref{prop:extremal}(ii). The third is controlled by \eqref{eq:twoL2} on $\tilde W$; its range
+$\tilde X$ is the same for every $s$, so no comparison between $W/s$ and $W/Y$ is needed. Dividing by $m_S\ge c_0\tau$,
+\[
+\frac1{m_S}\sum_{s\in S}\frac{d(\log s)}s\ll\delta+\frac{\sqrt\delta}\tau+\sqrt{\delta+\tau/\eta}+o(1)\le v .
+\]
+The factor $1/\tau$ on $\sqrt\delta$ comes from the lower bound for $m_S$; this is why $\delta$ is chosen after $\tau$.
+
+\emph{Step 2: many good shifts.} Next we show that the shifts $u$ with small $d(u)$ form a set of measure comparable to $L$. Let
+\[
+\cV=\{u\in[\ell-1,\ell+L+1]:\ d(u)\le2\sqrt v\}.
+\]
+By Markov's inequality, the $s$ with $d(\log s)\le\sqrt v$ carry at least half of $m_S$. A change of variables shows that $d$ is
+$8N_1^{0.354}$-Lipschitz, so each such $\log s$ lies in an interval of length $\Lambda=\sqrt v/(8N_1^{0.354})$ inside $\cV$. By
+\eqref{eq:families}, such an interval carries $S$-mass $\ll\Lambda/\log Y$, as long as its length in terms of $s$, about $s\Lambda\ge
+Y^{0.115}\sqrt v/8$, exceeds $Y^{1/100}$. Counting intervals,
+\[
+|\cV|\ge c_1L,
+\]
+with $c_1>0$ depending only on $c_0$. This is where the exponents meet. The smoothing scale $N_1^{-0.354}$ on $\tilde W$ is coarser than
+the spacing $1/s\approx N_1^{-0.4}$ of the numbers $\log s$, so one good $s$ makes a whole interval of good shifts, and the rough
+elements of $A$ are dense enough at that resolution to fill a positive proportion of $[\ell,\ell+L]$.
+
+\emph{Step 3: packing and connectedness.} Now we pass from the good shifts to all shifts up to $L$. Let
+\[
+\varrho(x,x')=\frac1{|X|}\int_X\big|\Fb_W(z+x)-\Fb_W(z+x')\big|\,dz\qquad(x,x'\in[0,L]),
+\]
+a pseudometric. If $x-x'=u-u'$ with $u,u'\in\cV$, comparing both $\Fb_W(\cdot+x)$ and $\Fb_W(\cdot+x')$ with $\Fb_{\tilde W}$ after a common
+shift gives
+\[
+\varrho(x,x')\le d(u)+d(u')+O(\tau/\eta)+o(1)\le D:=4\sqrt v+O(\tau/\eta)+o(1).
+\]
+The following lemma is a stability form of Kneser's inequality on an interval.
+
+\begin{lemma}[packing and connectedness]\label{lem:packing}
+Let $L,c_1>0$, let $\cV\subset[a,a+2L]$ be compact with $|\cV|\ge c_1L$, and let $\varrho$ be a pseudometric on $[0,L]$ with
+$\varrho(x,x')\le D$ whenever $x-x'\in\cV-\cV$. Then $\varrho(0,x)\le(12/c_1+4)D$ for all $x\in[0,L]$.
+\end{lemma}
+
+\begin{proof}
+Choose $x_1,\dots,x_r\in[0,L]$ such that the translates $x_i+\cV$ are pairwise disjoint and $r$ is as large as possible. The
+translates lie in an interval of length $3L$ and each has measure at least $c_1L$, so $r\le3/c_1$. By maximality, every $x\in[0,L]$
+has $x+\cV$ meeting some $x_i+\cV$, that is, $x-x_i\in\cV-\cV$. So $[0,L]$ is the union of the closed sets
+$C_i=\{x\in[0,L]:\ x-x_i\in\cV-\cV\}$, and $\varrho(x,x_i)\le D$ on $C_i$. Since $[0,L]$ is connected, the graph on $\{1,\dots,r\}$
+with an edge between $i$ and $j$ when $C_i\cap C_j\ne\emptyset$ is connected. Each edge costs at most $2D$, and a path has fewer
+than $r$ edges. So $\varrho(0,x)\le D+2D(r-1)+D\le2Dr\le6D/c_1$, which is less than the bound stated.
+\end{proof}
+
+Lemma~\ref{lem:packing} applies to the set $\cV\subset[\ell-1,\ell+L+1]$ of Step~2, which is closed because $d$ is continuous. With $\tau\le\eta\sqrt v$ it gives $\varrho(0,x)\ll\sqrt
+v+o(1)$ for all $x\in[0,L]$. In words, $\Fb_W$ is, on average over $X$, nearly invariant under every shift up to $L$.
+
+\emph{Step 4: positive density.} Finally we use the elements of $A$. Let $\theta(x)=F(\lfloor e^x\rfloor)$, a function with values
+$0$ and $1$. Then
+\[
+\theta(z)\big(1-\theta(z+x)\big)\le|\theta-\Fb_W|(z)+|\Fb_W(z)-\Fb_W(z+x)|+|\Fb_W-\theta|(z+x),
+\]
+since the left side is $1$ only when $\theta(z)=1$ and $\theta(z+x)=0$. At the elements of $A$, $\theta=0$ except on $G_1$. By
+\eqref{eq:lowerlog}, the elements of $A$ have logarithmic measure at least $\alpha L-O(1)$ in every interval of length $L$, so
+\[
+\int_z^{z+L}(1-\theta)\ge\alpha L-O(1)-\int_z^{z+L}1_{G_1}(\lfloor e^x\rfloor)\,dx .
+\]
+Integrate the pointwise inequality over $z\in X$ and $x\in[0,L]$ and divide by $L$:
+\[
+\alpha\int_X\theta\le2\int|\theta-\Fb_W|+|X|\max_{x\le L}\varrho(0,x)+O(|X|/L)+\int1_{G_1}(\lfloor e^x\rfloor)\,dx .
+\]
+Cauchy-Schwarz and \eqref{eq:twoL2} bound the first term by $O(\sqrt\delta\,|W|)+o(|W|)$. The last term is $o(|W|)$ by
+Proposition~\ref{prop:rigid}(1), and $L\to\infty$. The part of $[\log N_1,\log N_2]$ outside $X$ has length $6+2L$, and $2L/|W|\ll\tau/\eta$.
+Therefore
+\[
+\beta-\delta\le\E_WF\ll\sqrt v+\sqrt\delta+\tau/\eta+o(1).
+\]
+By the choice of $v$, $\tau$ and $\delta$ the right side is at most $\gamma-\delta$, so $\beta\le\gamma$.
+
+\emph{The consequence.} On $U$ we have $f\le F+1_{G_1}$, and $f=0$ off $U$. Proposition~\ref{prop:rigid}(1) handles $G_1$, so $\beta=0$
+gives the bound for windows in $\cW_\eta$. The cutting argument of Proposition~\ref{prop:extremal}(i) extends it to all windows with
+$|W|\ge\eta\log N_1$, and replacing $\eta$ by $\min(\eta,1/1000)$ covers large $\eta$.
+\end{proof}
+
+\section{Natural density}\label{sec:natural}
+
+Proposition~\ref{prop:slow} controls logarithmic averages over long windows. That does not control a single dyadic interval: a priori
+$B$ could sit in sparse intervals $(X_k,2X_k]$ and be invisible on the logarithmic scale. Propagation rules this out. A missing
+number $m$ in $(X,2X]$ forces, by \eqref{eq:P}, a missing number $(m+1)/s$ for each divisor $s$ of $m+1$ in a family of rough
+elements of $A$. A typical $m+1$ has many such divisors, and the numbers $(m+1)/s$ are spread over a long window, where
+Proposition~\ref{prop:slow} applies.
+
+\begin{proposition}\label{prop:natural}
+$\#(B\cap(X,2X])=o(X)$. Hence $\#(A\cap[1,x])=\frac23x+o(x)$.
+\end{proposition}
+
+\begin{proof}
+Fix an integer $J$. Put $e_i=200^i/(10\cdot200^J)$ and $z_i=X^{e_i}$ for $i<J$, so that $z_i^{200}=z_{i+1}$ and every element of the
+blocks $S_i=\cB(z_i)$ (class $\rho=53$) is at most $X^{0.1}$. Let $T=\bigcup_iS_i$; then $m_T\ge c_0J$.
+
+\emph{Comparison with smaller scales.} For $X<n\le2X$,
+\[
+f(n-1)\,m_T\le f(n-1)\,r_T(n)+|r_T(n)-m_T|,
+\]
+and $f(n-1)\le f(n/s)$ for each $s\in T$ dividing $n$, by \eqref{eq:P}. Summing over $n$, with Cauchy-Schwarz and the natural-density
+form of \eqref{eq:TK} for the second term,
+\[
+m_T\,\#(B\cap(X,2X])\le\sum_{s\in T}\#\big(B\cap(X/s,2X/s]\big)+O(\sqrt J\,X)+m_T .
+\]
+
+\emph{Each block contributes little.} For one block, exchange the order of summation. A number $y\in B$ is counted for the $s\in S_i$
+in $(X/y,2X/y]$, an interval of length $X/y\ge z_i/2$. Elements of the block are $z_i$-rough, hence $(z_i/2)$-rough, so the sieve
+bound for rough numbers at level $z_i/2$ shows that the interval holds $\ll X/(y\log z_i)$ of them. So
+\[
+\sum_{s\in S_i}\#\big(B\cap(X/s,2X/s]\big)\ll\frac X{\log z_i}\sum_{X/z_i^{200}<y\le2X/z_i}\frac{f(y)}y .
+\]
+The window on the right has left end at least $X^{0.9}$ and length about $199\log z_i$, which is at least $\eta$ times the logarithm of
+its left end for $\eta=199e_0$. Proposition~\ref{prop:slow} makes the sum $o(\log z_i)$, so each block contributes $o(X)$.
+
+\emph{Conclusion.} Dividing by $m_T\ge c_0J$ gives $\#(B\cap(X,2X])\le(C/(c_0\sqrt J)+o(1))X$, and $J$ was arbitrary. Summing over
+dyadic intervals, $\#(B\cap[1,x])=o(x)$. Finally $A\subset U$ and $|\#(U\cap[1,x])-\frac23x|\le2$.
+\end{proof}
+
+\appendix
+\raggedbottom
+
+\section{The input certificate}\label{app:cert}
+
+Table~\ref{tab:cert} lists, for each alive state $j$, its letter and the six weights $\pi_i(j)$ of the potential $\Phi$. The control
+states $13$, $20$, $23$ belong to $h_1$, $h_2$, $h_3$ and have two letters each: the first is used when the form is positive, the
+second otherwise. Every alive state $j$ and each of its letters $a$ satisfy $39\le aj$ and $aj+a\le72$. Recall
+$(g_0,\dots,g_5)=(h_1,-h_1,h_2,-h_2,h_3,-h_3)$, $\zeta=51/50$ and $\lambda_*=2499/2500$. The certificate is the statement that for
+each $i$, each alive $j$ and each letter $a$ that $j$ may use when $g_i>0$,
+\[
+\sum_{r<a}\pi_i(aj-36+r)\,\zeta^{\delta_i(a)}\le a\,\lambda_*^{\Omega(a)}\,\pi_i(j),
+\]
+where $\delta_i(a)$ is the change of $g_i$ under the letter $a$. For the control state of $g_i$ this is the one letter it uses
+when $g_i>0$; for the other two control states both letters count. These are $210$ inequalities between rational numbers, and the
+largest ratio of the left side to the right side is $0.9999426$. They give the drift of $\Phi$ as follows. If $g_i>0$ at a node,
+the inequality says that the $i$-th term of $\Phi$, averaged over the children, is at most $\lambda_*^{\Omega(a)}$ times its value
+at the node. If $g_i\le0$, then $g_i\le10$ at each child, because no letter changes a form by more than $10$, so the $i$-th term is
+at most $5000\,\zeta^{10}$ there. Hence the average of $\Phi$ over the children is at most $\lambda_*^{\Omega(a)}\Phi+c_\Phi$ with
+$c_\Phi=6\cdot5000\,\zeta^{10}$. The three controls are separate: the inequality for $\pm h_1$ holds whatever letters the states
+$20$ and $23$ use, and likewise for $h_2$ and $h_3$, so no joint feedback rule is needed.
+
+The same data are in \texttt{docs/input-certificate.py} of \cite{Rep}, which checks the inequalities in exact arithmetic, and in the
+Lean file \texttt{E424/Input/Cert.lean}, where \lean{Inp.cert} checks them. This proof of the input uses Korsky's idea of interval
+coding, but not his construction.
+
+\begin{table}[ht]
+\footnotesize
+\centering
+\begin{tabular}{@{}rl*{6}{r}@{\qquad}rl*{6}{r}@{}}
+\toprule
+$j$ & letter & $\pi_0$ & $\pi_1$ & $\pi_2$ & $\pi_3$ & $\pi_4$ & $\pi_5$ & $j$ & letter & $\pi_0$ & $\pi_1$ & $\pi_2$ & $\pi_3$ & $\pi_4$ & $\pi_5$\\
+\midrule
+3 & 14 & 3000 & 4267 & 3919 & 3129 & 3249 & 3334 & 20 & 3, 2 & 3328 & 3864 & 3151 & 3485 & 3322 & 3345\\
+4 & 14 & 3198 & 4075 & 4046 & 3000 & 3357 & 3205 & 21 & 3 & 3597 & 3720 & 3176 & 3770 & 3299 & 3227\\
+5 & 9 & 3174 & 3942 & 3000 & 4104 & 3150 & 3450 & 22 & 2 & 3729 & 3411 & 3475 & 3553 & 3130 & 3468\\
+6 & 9 & 3284 & 3969 & 3006 & 4029 & 3243 & 3310 & 23 & 2, 3 & 3933 & 3483 & 3371 & 3656 & 3150 & 3104\\
+7 & 9 & 3577 & 3692 & 3137 & 3878 & 3383 & 3187 & 24 & 2 & 3480 & 3244 & 3489 & 3535 & 3278 & 3325\\
+8 & 5 & 3487 & 3744 & 3385 & 3664 & 3130 & 3458 & 25 & 2 & 3557 & 3681 & 3185 & 3847 & 3224 & 3357\\
+9 & 5 & 3665 & 3333 & 3421 & 3579 & 3000 & 3611 & 26 & 2 & 3328 & 3692 & 3151 & 3923 & 3257 & 3345\\
+10 & 5 & 3439 & 3726 & 3148 & 3869 & 3071 & 3534 & 27 & 2 & 3597 & 3720 & 3176 & 3770 & 3299 & 3227\\
+11 & 5 & 3796 & 3502 & 3347 & 3585 & 3098 & 3417 & 28 & 2 & 3611 & 3655 & 3231 & 3558 & 3381 & 3224\\
+12 & 5 & 3665 & 3468 & 3315 & 3656 & 3164 & 3431 & 29 & 2 & 3995 & 3322 & 3495 & 3536 & 3206 & 3224\\
+13 & 3, 5 & 3009 & 3262 & 3517 & 3551 & 3256 & 3348 & 30 & 2 & 3669 & 3337 & 3407 & 3621 & 3320 & 3278\\
+14 & 3 & 3323 & 3966 & 3056 & 4015 & 3256 & 3321 & 31 & 2 & 3611 & 3572 & 3231 & 3774 & 3347 & 3224\\
+15 & 3 & 3500 & 3673 & 3181 & 3828 & 3060 & 3523 & 32 & 2 & 3965 & 3362 & 3434 & 3480 & 3363 & 3163\\
+16 & 3 & 3210 & 3720 & 3172 & 3894 & 3229 & 3369 & 33 & 2 & 3795 & 3330 & 3389 & 3627 & 3404 & 3189\\
+17 & 3 & 3174 & 3942 & 3000 & 4104 & 3150 & 3450 & 34 & 2 & 4046 & 3225 & 3484 & 3486 & 3455 & 3116\\
+18 & 3 & 3284 & 4028 & 3006 & 3876 & 3265 & 3310 & 35 & 2 & 4407 & 3000 & 3635 & 3356 & 3604 & 3000\\
+19 & 3 & 3615 & 3691 & 3215 & 3810 & 3196 & 3268 & & & & & & & &\\
+\bottomrule
+\end{tabular}
+\caption{Letters and weights $\pi_i(j)$ for the alive states $j=3,\dots,35$.}\label{tab:cert}
+\end{table}
+
+\section{Where the details are}\label{app:map}
+
+The written account in \cite{Rep} has three files: part 1 is \texttt{docs/proof.md} (Sections 1 to 5), part 2 is
+\texttt{docs/proof-2.md} (Sections 6 to 9), and part 3 is \texttt{docs/proof-3.md} (Sections 10 to 12). Lean names are in the
+namespace \lean{E424}. The letters $\Sf$, $\Ss$, $\zf$, $\Hf$, $\cE$ and $\cV$ of this paper are $S_2$, $S_3$, $K_2$, $H_1$,
+$\mathcal U$ and $\mathcal U_v$ there, and the weights $\pi_i(j)$ are $U_i(j)$.
+
+\medskip
+{\small
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}@{}}
+\toprule
+Here & Written account & Lean declarations\\
+\midrule
+Section~\ref{subsec:tools} & part 1, \S3, T1 to T12 & \lean{T1\_large\_sieve}, \dots, \lean{T12\_duality}\\
+\eqref{eq:dilation}, \eqref{eq:move} & part 2, \S6, Lemma 17 and window calculus & \lean{L17\_*}, \lean{dilate\_le\_edge}, \lean{E\_family\_le}\\
+Lemmas~\ref{lem:families} and~\ref{lem:TK} & part 1, \S5, Lemma 12; part 2, \S6, Lemmas 13 to 16; part 3, \S12, Lemma 41 & \lean{L12\_*}, \lean{L13} to \lean{L16}, \lean{L41}\\
+Proposition~\ref{prop:input} & part 1, \S4, Theorem I, Lemma 3; \texttt{docs/input.md} & \lean{Inp.exists\_dense}, \lean{Inp.extend}, \lean{Inp.inputK}, \lean{Inp.lower\_density}, \lean{L3}, \lean{L3\_log}; data \lean{Inp.cert}\\
+Lemma~\ref{lem:bilinear}, Proposition~\ref{prop:rough} & part 1, \S5, Lemmas 5 to 11 & \lean{L6}, \lean{L7}, \lean{L8}, \lean{L9}, \lean{L10}, \lean{L11}\\
+Proposition~\ref{prop:rigid} & part 2, \S7, blocks, Lemmas 18 to 25, Proposition D & \lean{exists\_rig}, \lean{L18} to \lean{L25}, \lean{PropD}, \lean{famRigid}\\
+Proposition~\ref{prop:extremal} & part 2, \S8, Lemmas 26 and 27 & \lean{exists\_beta}, \lean{cut\_windows}, \lean{L26}, \lean{F\_rc\_ge}, \lean{L27}\\
+Lemma~\ref{lem:identity} & part 2, \S9, Lemmas 28 and 29 & \lean{L28}, \lean{L29}, \lean{L29a}, \lean{L29b}\\
+Lemma~\ref{lem:largevalues} & part 3, \S10, Lemma 31 & \lean{L31}, \lean{cell\_sep}\\
+Lemmas~\ref{lem:gram} and~\ref{lem:fewfreq} & part 3, \S10, Lemmas 32 and 33 & \lean{L32}, \lean{L33}\\
+Proposition~\ref{prop:fast} & part 3, \S10, Lemmas 30, 34, 35, Proposition G & \lean{L30}, \lean{L34}, \lean{L35}, \lean{PropG}\\
+Lemma~\ref{lem:packing} & part 3, \S11, packing and connectedness & \lean{chain\_core}\\
+Proposition~\ref{prop:slow} & part 3, \S11, Lemmas 36 to 40, Proposition L & \lean{L36}, \lean{L37}, \lean{L38}, \lean{L39}, \lean{L40}, \lean{beta\_eq\_zero}, \lean{PropL}\\
+Proposition~\ref{prop:natural}, Theorem~\ref{thm:main} & part 3, \S12, Lemmas 42 and 43 & \lean{L42}, \lean{L43}, \lean{bcount\_small}, \lean{hasDensity\_two\_thirds}; \lean{exact\_density} on the branch
+\texttt{formal-conjectures} \cite{RepFC}\\
+\bottomrule
+\end{tabular}
+}
+
+{\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{EP} Erd\H{o}s Problem 424, \url{https://www.erdosproblems.com/424}.
+
+\bibitem{EPD} erdosproblemaday.com, referee report on the submission of this proof for Erd\H{o}s Problem 424,
+\url{https://erdosproblemaday.com/submission/nfa8a9}.
+
+\bibitem{FC} Formal Conjectures, \url{https://github.com/google-deepmind/formal-conjectures}, file
+\texttt{FormalConjectures/ErdosProblems/424.lean}.
+
+\bibitem{FH} K.~Ford and H.~Halberstam, \emph{The Brun-Hooley sieve}, J. Number Theory \textbf{81} (2000), 335--350.
+
+\bibitem{Ga} P.~X.~Gallagher, \emph{A large sieve density estimate near $\sigma=1$}, Invent. Math. \textbf{11} (1970), 329--339.
+
+\bibitem{Guy} R.~K.~Guy, \emph{Unsolved Problems in Number Theory}, 2nd ed., Springer, New York, 1994, Section E31, ``Three
+sequences of Hofstadter'' (as cited in \cite{OEIS}).
+
+\bibitem{HW} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., revised by
+D.~R.~Heath-Brown and J.~H.~Silverman, Oxford University Press, 2008.
+
+\bibitem{Kn} M.~Kneser, \emph{Summenmengen in lokalkompakten abelschen Gruppen}, Math. Z. \textbf{66} (1956), 88--110.
+
+\bibitem{Ko} S.~Korsky, \emph{Positive lower density for Hofstadter's $ab-1$ problem}, arXiv:2608.07910, 2026.
+
+\bibitem{MR} K.~Matom\"aki and M.~Radziwi\l\l, \emph{Multiplicative functions in short intervals}, Ann. of Math. (2)
+\textbf{183} (2016), 1015--1056.
+
+\bibitem{MV1} H.~L.~Montgomery and R.~C.~Vaughan, \emph{The large sieve}, Mathematika \textbf{20} (1973), 119--134.
+
+\bibitem{MV2} H.~L.~Montgomery and R.~C.~Vaughan, \emph{Hilbert's inequality}, J. London Math. Soc. (2) \textbf{8} (1974), 73--82.
+
+\bibitem{OEIS} OEIS Foundation, \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A005244,
+\url{https://oeis.org/A005244}.
+
+\bibitem{Rep} \emph{Hofstadter's set has natural density 2/3 (Erd\H{o}s 424) in Lean 4},
+\url{https://github.com/Dominik-O22/erdos424-density}; written account in \texttt{docs/proof.md}, \texttt{docs/proof-2.md},
+\texttt{docs/proof-3.md}, \texttt{docs/input.md}.
+
+\bibitem{RepFC} The same repository, branch \texttt{formal-conjectures},
+\url{https://github.com/Dominik-O22/erdos424-density/tree/formal-conjectures}; statement \lean{E424.exact\_density} on the
+definitions of \cite{FC}.
+
+\bibitem{Ti} E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-Function}, 2nd ed., revised by D.~R.~Heath-Brown, Oxford
+University Press, 1986.
+
+\end{thebibliography}
+}
+
+\end{document}
