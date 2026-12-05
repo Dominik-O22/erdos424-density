@@ -23,8 +23,8 @@ lake build
 lake comparator --config comparator.json
 ```
 
-The proof uses the axioms `propext`, `Classical.choice` and `Quot.sound` only, and neither `sorry` nor `native_decide`. The version on the branch `formal-conjectures` (Lean 4.33.1) was also
-accepted by the kernels nanoda, [gruszka](https://github.com/jasisz/gruszka) and [nano-lean](https://github.com/sdiehl/nano-lean).
+The proof uses the axioms `propext`, `Classical.choice` and `Quot.sound` only, and neither `sorry` nor `native_decide`. The kernels [gruszka](https://github.com/jasisz/gruszka) 0.2.6 and
+[nano-lean](https://github.com/sdiehl/nano-lean) 0.4.4 accept an export of this version.
 
 ## Provenance
 

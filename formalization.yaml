@@ -68,7 +68,7 @@ status:
     The full statement is proved: the proportion of generated numbers below n tends to 2/3. Nothing is assumed beyond Mathlib. No rate of convergence is proved.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
 
 automation:
   methods:
@@ -77,7 +77,8 @@ automation:
       framework: "Claude Code (T3 Code)"
       tool_setup: >-
         AI agents found the proof, wrote a paper outline, refereed it (two separate agents), stated all lemmas in Lean and proved them; lemmas were assigned to
-        Haiku first, then Sonnet, then Opus. Compared and checked with Lean's kernel, nanoda, gruszka, nano-lean and Comparator.
+        Haiku first, then Sonnet, then Opus. The Lean files of commit 632fabe (Lean 4.35.0) passed Palomar's preflight (Comparator with Lean's kernel, NanoDa and
+        con-ron), and gruszka 0.2.6 and nano-lean 0.4.4 accept a lean4export v4.35.0 export of `Hofstadter.density_eq_two_thirds` built from them.
       cost:
         wall_time: "about 6 hours"
         spend_usd: "subscription-based"
