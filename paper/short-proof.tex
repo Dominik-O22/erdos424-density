@@ -46,7 +46,7 @@
 \author{Dominik Opwis}
 \thanks{AI agents (Claude) found the argument, formalised it in Lean 4 and wrote this text, under the author's direction. No
 human mathematician has checked it; see ``Status'' in Section~1.}
-\date{2 December 2026}
+\date{5 December 2026}
 
 \begin{document}
 \begin{abstract}
@@ -117,7 +117,9 @@ listed in Section~\ref{subsec:tools}, and it relies on a computer only for the f
 are printed there. What it leaves out is routine bookkeeping with the ends of windows and with explicit constants. For that, the
 repository \cite{Rep} contains a longer account, lemma by lemma, with the name of the Lean declaration behind each statement
 (\texttt{docs/proof.md}, \texttt{proof-2.md}, \texttt{proof-3.md}), and Appendix~\ref{app:map} says where each piece is. The text was
-written by an AI agent from the Lean proof and that account. No human mathematician has checked it.
+written by an AI agent from the Lean proof and that account. No human mathematician has checked it. An AI referee of
+erdosproblemaday.com read the version of 2 December against the Lean and found no error that affects the theorem \cite{EPD}; this
+version adds the derivations and corrections it asked for, among them Appendix~\ref{app:BH} and Lemma~\ref{lem:movew}.
 
 \section{The idea}\label{sec:idea}
 
@@ -227,9 +229,10 @@ D_W(h)=\mu_W\{n:\ F(n+h)\ne F(n)\}
 measures how far $F$ is from being invariant under the shift by $h$.
 
 \subsection{Cited tools}\label{subsec:tools}
-Each of the following is cited and not reproved. The Lean development proves each one in the form stated, up to absolute constants
-and regularity hypotheses \cite[Section 3]{Rep}. Throughout, $e(x)=e^{2\pi ix}$, and an integer is \emph{$z$-rough} if all its prime
-factors exceed $z$.
+Each of the following is cited and not reproved, except the Brun-Hooley sieve, whose coefficient bound is not standard in the form
+we need; Appendix~\ref{app:BH} proves it, and the bound for rough numbers in intervals is derived from it below. The Lean
+development proves each tool in the form stated, up to absolute constants and regularity hypotheses \cite[Section 3]{Rep}.
+Throughout, $e(x)=e^{2\pi ix}$, and an integer is \emph{$z$-rough} if all its prime factors exceed $z$.
 \begin{itemize}
 \item \emph{Large sieve} \cite{MV1}. If $\gamma_1,\dots,\gamma_R$ are $\delta$-separated modulo~$1$ and $a_n$ is supported on an
 interval of length $N$, then $\sum_r|\sum_na_ne(n\gamma_r)|^2\le(N+\delta^{-1})\sum_n|a_n|^2$. Used in Lemma~\ref{lem:bilinear}.
@@ -241,10 +244,16 @@ $V=\prod_{K_0<p\le z}(1-1/p)$. There are weights $\lambda^\pm_d$ on the divisors
 \sum_d\frac{\lambda^-_d}d\ge c_{\mathrm{BH}}V,\qquad \sum_d\frac{\lambda^+_d}d\le C_{\mathrm{BH}}V,
 \]
 and, for every $e\mid\Pi$, $|\sum_{e\mid d}\lambda^-_d/d|\le C_{\mathrm{BH}}V\,C_{\mathrm{BH}}^{\omega(e)}/e$, where $\omega(e)$ is
-the number of prime factors of $e$. The last bound is less common; it comes out of Hooley's layered construction (\cite[T2]{Rep}
-gives the derivation). Used in Proposition~\ref{prop:rough}.
-\item \emph{Rough numbers in intervals.} An interval of length $y\ge z\ge2$ contains $\ll y/\log z$ integers that are $z$-rough.
-This follows from the weights $\lambda^+$. Used in Lemma~\ref{lem:families} and Proposition~\ref{prop:natural}.
+the number of prime factors of $e$. The construction is Hooley's; the last bound is less common, and Appendix~\ref{app:BH} derives
+the whole statement from Hooley's layers, with $c_{\mathrm{BH}}=7/16$, $C_{\mathrm{BH}}=24$ and level $z^9$. Used in
+Proposition~\ref{prop:rough}.
+\item \emph{Rough numbers in intervals.} For $2\le z\le y$, an interval $I$ of length $y$ contains $\ll y/\log z$ integers that are
+$z$-rough. If $z<K_{\mathrm{BH}}^{24}$ this is trivial, since $I$ contains at most $y+1\le2y$ integers. Otherwise sift by the primes
+in $(K_{\mathrm{BH}},w]$ with $w=z^{1/24}$, which a $z$-rough integer avoids. By the upper bound sieve with $K_0=K_{\mathrm{BH}}$,
+the count is at most $\sum_d\lambda^+_d\#\{n\in I:\ d\mid n\}\le y\sum_d\lambda^+_d/d+\#\{d\le w^{12}\}\le C_{\mathrm{BH}}Vy+z^{1/2}$.
+Here $V\ll\log K_{\mathrm{BH}}/\log z$ by Mertens, and $z^{1/2}\le z/\log z\le y/\log z$. The sieve stops at $z^{1/24}$ and not at $z$
+so that its level $w^{12}=z^{1/2}$ stays below the length of $I$. Used in Lemma~\ref{lem:families} and
+Proposition~\ref{prop:natural}.
 \item \emph{Mean value theorem} \cite[Corollary 3]{MV2}. For $a_n$ supported on $[N,16N]$,
 $\int_{-T}^T|\sum_na_nn^{-it}|^2dt\ll(T+N)\sum_n|a_n|^2$. In discrete form: for $1$-separated points $t_r\in[-T,T]$ with $T\ge1$,
 $\sum_r|\sum_na_nn^{-it_r}|^2\ll(T+N)\log(2N)\sum_n|a_n|^2$. The discrete form follows from the integral form applied to the
@@ -364,6 +373,47 @@ elements of $T$ are at most $N_1^{1/2-\epsilon}$. That last condition is the pre
 Section~\ref{subsec:bands}. The fourth moment is only used for sets $T$ whose elements are at most $\exp\sqrt{\log N_1}$, where
 $|T|^4/N_1$ is negligible too.
 
+The bound \eqref{eq:move} covers functions with values in $[0,1]$. Section~\ref{sec:rigidity} also moves windows under weights
+built from $r_T$, such as $r_T$ itself, $(r_T-m_T)^4$, and sums $\sum_{s\in T,\ s\mid n}d_s(n)$ with $0\le d_s\le1$. The next lemma
+handles them once. Write $m_T^{(4)}=\sum_{s_1,\dots,s_4\in T}1/\lcm(s_1,\dots,s_4)$.
+
+\begin{lemma}[moving windows with divisor weights]\label{lem:movew}
+Let $T$ be a finite set of positive integers, let $W=(N_1,N_2]$ be a window with $N_1\ge1$, and let $G$ be a real function on the
+integers.
+\begin{enumerate}
+\item (Dilation.) For $c\ge1$,
+\[
+|\E_{W/c}G-\E_WG|\le\frac1{|W|}\sum_{X\in\{N_1,N_2\}}\ \sum_{X/c<n\le X}\frac{|G(n)|}n .
+\]
+If $|G|\le r_T$, the right side is at most $2(m_T\log c+c|T|/N_1)/|W|$. If $|G|\le r_T^4$, it is at most
+$2(m_T^{(4)}\log c+c|T|^4/N_1)/|W|$.
+\item (Shift.) For an integer $0\le k\le N_1$, with $\|G\|=\max\{|G(n)|:\ N_1<n\le N_2+k\}$,
+\[
+|\E_WG(\cdot+k)-\E_WG|\le\frac{4k\,\|G\|}{N_1|W|} .
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The windows $W/c$ and $W$ share the range $(N_1,N_2/c]$ if $N_2/c>N_1$, so the two sums differ by the sum over
+$(N_1/c,N_1]$ minus the sum over $(N_2/c,N_2]$; if $N_2/c\le N_1$ the two windows are disjoint and the same formula holds. For the
+two special cases, $r_T(n)^j=\sum_{s_1,\dots,s_j\in T}1[\lcm(s_1,\dots,s_j)\mid n]$, and for each $L\ge1$,
+\[
+\sum_{X/c<n\le X,\ L\mid n}\frac1n=\frac1L\sum_{X/(cL)<m\le X/L}\frac1m\le\frac1L\Big(\log c+\frac{cL}X\Big),
+\]
+since $\sum_{a<m\le b}1/m\le\log(b/a)+1/a$ for $0<a<b$. Sum over the $j$-tuples with $j=1$ and $j=4$, and use $X\ge N_1$.
+
+(2) Substituting $m=n+k$, the difference is $\sum_mG(m)\big(\frac1{m-k}-\frac1m\big)$ over $N_1+k<m\le N_2+k$, plus the sums of
+$G(m)/m$ over the two end ranges $(N_2,N_2+k]$ and $(N_1,N_1+k]$, divided by $|W|$. The end ranges contain at most $k$ integers each,
+all above $N_1$, and $\sum_{m>N_1+k}k/(m(m-k))\le k\sum_{n>N_1}1/n^2\le2k/N_1$.
+\end{proof}
+
+For a union $T$ of $J$ families as in Lemma~\ref{lem:TK}, grouping quadruples by the families they meet gives
+$m_T^{(4)}\ll J^4$, so $m_T^{(4)}\ll m_T^4$ when each family has mass $\gg1$. Since the elements of the sets $T$ in
+Section~\ref{sec:rigidity} are at most $\exp\sqrt{\log N_1}$, $\|G\|\le(m_T+|T|)^4=N_1^{o(1)}$ there for every weight listed above,
+so shifts by $k\le N_1^{0.01}$ cost $N_1^{-0.98}$, and dilations by $c\le\exp\sqrt{\log N_1}$ cost $O(m_T\,\ep_W)$ for weights
+bounded by $r_T$ and $O(m_T^4\,\ep_W)$ for weights bounded by $r_T^4$.
+
 \subsection{Order of constants}\label{subsec:constants}
 Constants are chosen once, in this order.
 \begin{enumerate}
@@ -436,8 +486,8 @@ h_1=2e_2-2e_3+2e_5-9e_7,\qquad h_2=e_2-2e_3+e_5+9e_7,\qquad h_3=e_2-2e_5
 vanish on the ray through $(24,27,12,2)$, which is the exponent vector of $q$. In three control states the letter depends on the sign
 of one $h_i$, and the choice pushes $\nu$ back towards the ray. The modulus $36$, the table of letters and the ray were found by a
 computer search \cite[docs/input.md]{Rep}: $36$ is the first modulus at which the letters leave enough freedom to steer $\nu$ in
-all three directions across a ray. Nothing later depends on these values, except that $5$ and $7$ divide $q$
-(Lemma~\ref{lem:bilinear}). To show that the steering succeeds we use the potential
+all three directions across a ray. Nothing later depends on these values. The prime factors $5$ and $7$ of
+$q$ cost a constant factor in Lemma~\ref{lem:bilinear}, and nothing more. To show that the steering succeeds we use the potential
 \[
 \Phi(\nu,N)=\sum_{i<6}\zeta^{g_i(\nu)}\pi_i(N\bmod36),\qquad (g_0,\dots,g_5)=(h_1,-h_1,h_2,-h_2,h_3,-h_3),\quad \zeta=\tfrac{51}{50},
 \]
@@ -554,8 +604,10 @@ Cauchy-Schwarz over $(e,\xi,a)$, the left side of \eqref{eq:keysieve} is at most
 $Z\le2|\mathcal Z|/\alpha$, $Q\le|\cC|/\kappa$.
 \end{proof}
 
-This is the only place where the prime factors $5$ and $7$ of $q$ are used: without $35\mid Q$ the points $Q\gamma$ would not be
-well spaced.
+The prime factors $5$ and $7$ of $q$ are a cost here, not a help. If $Q$ were coprime to $P_0$, the points $Q\gamma$ would be
+distinct and $1/(4E^2P_0)$-separated, and the large sieve would bound $\sum|\hat{\mathcal Z}(Q\gamma)|^2$ by $2Z|\mathcal Z|$. Because
+$35$ divides both $Q$ and $P_0$, the points collapse $35$ to one, which costs the factor $35$ above. All the proof needs is that
+$\gcd(Q,P_0)=35$ does not depend on $n$.
 
 \begin{proof}[Proof of Proposition~\ref{prop:rough}]
 \emph{Constants.} Let $\kappa,\alpha$ be as in Proposition~\ref{prop:input}. Choose $K_0\ge\max(K_{\mathrm{BH}},7,C_{\mathrm{BH}}^4)$
@@ -625,7 +677,9 @@ $\delta'$ itself, which closes the argument.
 \emph{Moving windows.} Several steps compare the mean over $W$ of a function $G$ with values in $[0,1]$ with its mean over a
 dilated window $W/c$ or $cW$, where $c\le\exp\sqrt{\log N_1}$, or with the mean of a shift $G(\cdot+k)$, where $k\le N_1^{0.01}$.
 By \eqref{eq:move} each such step changes the mean by at most $\ep_W$. In the same way $\mu_W\{n:\ cn\in E\}\le c(\mu_W(E)+\ep_W)$
-for an integer $c\le9$. We use these facts without comment. In particular every quantity below, including $\Delta$ and $\delta'$,
+for an integer $c\le9$. Other steps move weights that are not bounded: $R=r_T$ below, $(R-M)^4$, the defect sums
+$\sum_{s\mid n}d_s(n)\le R(n)$, and, in part 3, $r_S$. For these Lemma~\ref{lem:movew} applies: such a dilation changes the mean by
+$O(M\ep_W)$, or $O(M^4\ep_W)$ for the fourth powers, and such a shift by at most $N_1^{-0.98}$. We use these facts without comment. In particular every quantity below, including $\Delta$ and $\delta'$,
 is a number attached to the one window $W$.
 
 \emph{Blocks.} Put $J=\lfloor\log\log N_1/20\rfloor$ and $z_j=\exp((\log\log N_1)^3200^j)$ for $j<J$. For each class $\rho$, the
@@ -676,9 +730,9 @@ because $F(n)=f(3n)=f(9n-1)$ unless $3n\in E_3$, and $f(9n/s)=F(3n/s)=F(n/s)$ un
 the mean of each term.
 
 The middle term is the defect $d_s(9n)$ at the pair $(s,9n)$. Since $s$ is prime to $3$, the substitution $m=9n$ turns the mean
-over $W$ into at most $9$ times the mean of $\sum_{s\mid m}d_s(m)$ over $9W$. The total defect was bounded on $W$, and the two
-windows differ only at their ends, where $\sum_{s\mid m}d_s(m)\le R(m)$ and $\sum_{N_2<m\le9N_2}R(m)/m\ll M$. So the middle term
-contributes $\ll M(\Delta+\ep_W)$. The third term contributes at most $M(\mu_W(G_3)+\ep_W)$ by \eqref{eq:dilation}. The first term,
+over $W$ into at most $9$ times the mean of $\sum_{s\mid m}d_s(m)$ over $9W$. The total defect was bounded on $W$, and since
+$\sum_{s\mid m}d_s(m)\le R(m)$, Lemma~\ref{lem:movew}(1) with $c=9$ moves it from $W$ to $9W$ at cost $O(M\ep_W)$. So the middle
+term contributes $\ll M(\Delta+\ep_W)$. The third term contributes at most $M(\mu_W(G_3)+\ep_W)$ by \eqref{eq:dilation}. The first term,
 summed over $s\mid n$, is $R(n)1[3n\in E_3]$, and
 \[
 \E_W\big[R\,1_{3n\in E_3}\big]\le2M\,\mu_W\{n:\ 3n\in E_3\}+\E_W\big[R\,1_{R>2M}\big],\qquad R\,1_{R>2M}\le\frac{2(R-M)^4}{M^3}.
@@ -715,8 +769,9 @@ Since also $D_W(h+h')\le D_W(h)+D_W(h')+\ep_W$, following the binary digits of $
 part 2 holds only for $h=(\log N_1)^{o(1)}$. Section~\ref{sec:fast} needs $h$ up to large powers of $\log N_1$, so we feed local
 constancy back into $\Delta_a$. In $\E_W[1_{n\equiv a}f(n-1)(M-R(n))]$ we make four moves:
 \begin{itemize}
-\item replace $f(n-1)$ by $F(n-1)$, at cost $\mu_W(G_1)$;
-\item shift $n\mapsto n+54i$ for $1\le i\le H=J^6$, which leaves the class of $n$ unchanged;
+\item replace $f(n-1)$ by $1_U(n-1)F(n-1)$, at cost $\mu_W(G_1)$; this holds because $f$ vanishes off $U$ and $F=f$ on $U$
+outside $G_1$;
+\item shift $n\mapsto n+54i$ for $1\le i\le H=J^6$, which leaves the class of $n$ mod $54$, and with it $1_U(n-1)$, unchanged;
 \item replace $F(n+54i-1)$ by $F(n-1)$, at cost $D_W(54i)$;
 \item average over $i$.
 \end{itemize}
@@ -731,8 +786,10 @@ $u\le A_0+b_0u^{3/4}$ implies $u\le2A_0+16b_0^4$. Therefore $\delta'\ll J^{-2}(\
 
 \emph{Part 3.} Now $S$ is a single family, and $m_S$ has no lower bound. First, the defect
 $\E_W\sum_{s\mid n}(f(n/s)-f(n-1))$ is small: by \eqref{eq:dilation} it equals $\E_W[f(n-1)(m_S-r_S(n))]$ up to $2m_S\ep_W$, and the
-shift argument of the bootstrap, with $H=\lfloor\log N_1\rfloor$ and $y$ now a bound for $\mu_W(G_1)$ and for $D_W(h)$ with
-$h\le100\log N_1$, bounds that by $\ll y^{3/4}+\ep_W+o(1)$. This uses the fourth moment
+shift argument of the bootstrap bounds that by $\ll y^{3/4}+\ep_W+o(1)$. Here there is no restriction to a class mod $54$, so the
+first move keeps the factor explicitly: $f(n-1)$ becomes $1_U(n-1)F(n-1)$, and since $1_U(n-1)$ depends only on $n\bmod3$, the
+shifts by $54i$ leave it in place. The parameters are $H=\lfloor\log N_1\rfloor$ and $y$, now a bound for $\mu_W(G_1)$ and for
+$D_W(h)$ with $h\le100\log N_1$. This uses the fourth moment
 $\E_Wr_S^4\ll1$, the smoothed variance \eqref{eq:TK} with $J=1$, and $D_W(h)$ for $h\le100\log N_1$, which part 2 provides. Then the
 three-term bound for $1[F(n)\ne F(n/s)]$ above applies, with one change. The first term summed over $s$ is $\E_W[r_S1_{3n\in E_3}]$.
 For $\bad_T$ we split at $R>2M$, which needs $M$ to be large. Here $m_S$ may be small, so we use H\"older instead:
@@ -1220,14 +1277,28 @@ The factor $1/\tau$ on $\sqrt\delta$ comes from the lower bound for $m_S$; this 
 \[
 \cV=\{u\in[\ell-1,\ell+L+1]:\ d(u)\le2\sqrt v\}.
 \]
-By Markov's inequality, the $s$ with $d(\log s)\le\sqrt v$ carry at least half of $m_S$. A change of variables shows that $d$ is
-$8N_1^{0.354}$-Lipschitz, so each such $\log s$ lies in an interval of length $\Lambda=\sqrt v/(8N_1^{0.354})$ inside $\cV$. By
-\eqref{eq:families}, such an interval carries $S$-mass $\ll\Lambda/\log Y$, as long as its length in terms of $s$, about $s\Lambda\ge
-Y^{0.115}\sqrt v/8$, exceeds $Y^{1/100}$. Counting intervals,
+Call $s\in S$ \emph{good} if $d(\log s)\le\sqrt v$. By Markov's inequality the good $s$ carry mass at least $m_S/2\ge c_0\tau/2$. A
+change of variables in the integral defining $d$ shows that $d$ is $8N_1^{0.354}$-Lipschitz on $[\ell-1,\ell+L+1]$, because
+$\Fb_{\tilde W}$ is $4N_1^{0.354}$-Lipschitz. Put $\Lambda=\sqrt v/(8N_1^{0.354})$ and cut the line into the cells
 \[
-|\cV|\ge c_1L,
+I_k=\big(\ell+(k-1)\Lambda,\ \ell+k\Lambda\big],\qquad k\ge0 .
 \]
-with $c_1>0$ depending only on $c_0$. This is where the exponents meet. The smoothing scale $N_1^{-0.354}$ on $\tilde W$ is coarser than
+Since $S\subset[Y,Y^{1+\tau}]$, every $\log s$ lies in $[\ell,\ell+L]$ and so in some cell $I_k$, and that cell lies in
+$[\ell-1,\ell+L+1]$. If $I_k$ contains $\log s$ for a good $s$, every $u\in I_k$ has $|u-\log s|<\Lambda$, so
+$d(u)\le\sqrt v+8N_1^{0.354}\Lambda=2\sqrt v$, and $I_k\subset\cV$.
+
+Next, a cell carries little mass of $S$. In terms of $s$, the cell $I_k$ is the range $x<s\le xe^\Lambda$ with
+$x=Ye^{(k-1)\Lambda}\ge Y/2$. Since $N_1^{0.354}=Y^{0.885}$, its length is
+$x(e^\Lambda-1)\ge x\Lambda\ge Y^{0.115}\sqrt v/16$, which is at least $Y^{1/100}$ once $Y$ is large in terms of $v$. The set $S$ is
+a family at level $Y^{1/100}$, so the third bound of \eqref{eq:families}, with $l=e^\Lambda-1\le2\Lambda$, bounds the $S$-mass of the
+cell by $C_F\cdot2\Lambda/\log Y^{1/100}=200C_F\Lambda/\log Y$, where $C_F$ is the implied constant there.
+
+So the good $s$ meet at least $(c_0\tau/2)\big/(200C_F\Lambda/\log Y)$ different cells. These cells are disjoint, each has length
+$\Lambda$, and each lies in $\cV$. Hence
+\[
+|\cV|\ge\frac{c_0\tau\log Y}{400C_F}=c_1L,\qquad c_1=\frac{c_0}{400C_F},
+\]
+and $c_1$ depends only on $c_0$. This is where the exponents meet. The smoothing scale $N_1^{-0.354}$ on $\tilde W$ is coarser than
 the spacing $1/s\approx N_1^{-0.4}$ of the numbers $\log s$, so one good $s$ makes a whole interval of good shifts, and the rough
 elements of $A$ are dense enough at that resolution to fill a positive proportion of $[\ell,\ell+L]$.
 
@@ -1380,6 +1451,178 @@ $j$ & letter & $\pi_0$ & $\pi_1$ & $\pi_2$ & $\pi_3$ & $\pi_4$ & $\pi_5$ & $j$ &
 \caption{Letters and weights $\pi_i(j)$ for the alive states $j=3,\dots,35$.}\label{tab:cert}
 \end{table}
 
+\section{The Brun-Hooley sieve with a coefficient bound}\label{app:BH}
+
+This appendix proves the Brun-Hooley statement of Section~\ref{subsec:tools}: the weights $\lambda^\pm_d$, their levels, the sieve
+inequalities, the bounds for $\sum_d\lambda^\pm_d/d$, and the coefficient bound for $\lambda^-$, with $c_{\mathrm{BH}}=7/16$,
+$C_{\mathrm{BH}}=24$ and level $z^9$. The weights are Hooley's: truncated M\"obius functions on layers of primes, combined
+from the bottom up \cite{FH}. What we add is the bookkeeping that carries the coefficient bound through the combination. The Lean
+proof follows the same steps (\lean{BH.bonf}, \lean{BH.layer\_tr}, \lean{BH.sys\_step}, \lean{BH.exists\_sys},
+\lean{T2\_brun\_hooley}).
+
+\subsection*{Notation}
+Let $P$ be a finite set of primes. We index weights by subsets $D\subset P$ and identify $D$ with the squarefree number
+$\prod_{p\in D}p$; so $\lambda(D)$ is $\lambda_d$ for $d=\prod_{p\in D}p$, and $|D|=\omega(d)$. Put $x(D)=\prod_{p\in D}1/p$ and, for
+$E\subset P$,
+\[
+\sigma(\lambda,E)=\sum_{E\subset D\subset P}\lambda(D)\,x(D)=\sum_{e\mid d\mid\Pi}\frac{\lambda_d}d,\qquad e=\prod_{p\in E}p,\
+\Pi=\prod_{p\in P}p .
+\]
+For an integer $n$ let $R\subset P$ be the set of primes of $P$ dividing $n$; then $\sum_{d\mid(n,\Pi)}\lambda_d=\sum_{D\subset
+R}\lambda(D)$, and $(n,\Pi)=1$ exactly when $R=\emptyset$. Write $V(P)=\prod_{p\in P}(1-1/p)$.
+
+\begin{definition}
+A pair $(\lambda^+,\lambda^-)$ of weights on the subsets of $P$ is a \emph{system on $P$} with loss $t\in[0,1]$ and levels $Q^+,Q^-$ if
+\begin{enumerate}[label=(S\arabic*)]
+\item $\sum_{D\subset R}\lambda^-(D)\le1_{R=\emptyset}\le\sum_{D\subset R}\lambda^+(D)$ for every $R\subset P$;
+\item $|\lambda^+|\le1$, and $\lambda^\pm(D)=0$ unless $\prod_{p\in D}p\le Q^\pm$;
+\item $(1-t)\,\sigma(\lambda^+,\emptyset)\le\sigma(\lambda^-,\emptyset)\le V(P)\le\sigma(\lambda^+,\emptyset)$;
+\item for every $E\subset P$,
+\[
+|\sigma(\lambda^+,E)|\le\sigma(\lambda^+,\emptyset)\,12^{|E|}x(E),\qquad|\sigma(\lambda^-,E)|\le(1+t)\,\sigma(\lambda^+,\emptyset)\,24^{|E|}x(E).
+\]
+\end{enumerate}
+\end{definition}
+
+For $P=\emptyset$ the weights $\lambda^\pm(\emptyset)=1$ form a system with loss $0$ and levels $1,1$.
+
+\subsection*{One layer}
+For an integer $b\ge0$ the truncated M\"obius function is $\mu_b(D)=(-1)^{|D|}1_{|D|\le b}$.
+
+\begin{lemma}[Bonferroni]\label{lem:bonf}
+Let $T$ be a finite set and $0\le x_p\le1$ for $p\in T$; write $x(B)=\prod_{p\in B}x_p$. Then for every $b\ge0$
+\[
+(-1)^b\Big(\sum_{B\subset T}\mu_b(B)\,x(B)-\prod_{p\in T}(1-x_p)\Big)\ge0 .
+\]
+\end{lemma}
+
+\begin{proof}
+Induction on $|T|$; for $T=\emptyset$ both terms are $1$. Let $T'=T\cup\{a\}$ with $a\notin T$, and write $\Sigma_b(T)$ for the sum
+and $\Pi(T)$ for the product. Splitting the sets $B\subset T'$ by whether they contain $a$,
+\[
+\Sigma_b(T')-\Pi(T')=\big(\Sigma_b(T)-\Pi(T)\big)-x_a\big(\Sigma_{b-1}(T)-\Pi(T)\big)
+\]
+for $b\ge1$, where the second term is absent for $b=0$; for $b=0$ we have $\Sigma_0=1\ge\Pi(T')$ directly. Multiplying by $(-1)^b$,
+the first bracket is $\ge0$ by induction, and the second becomes $x_a(-1)^{b-1}(\Sigma_{b-1}(T)-\Pi(T))\ge0$.
+\end{proof}
+
+With all $x_p=1$ the product is $1_{T=\emptyset}$, so $\sum_{B\subset R}\mu_b(B)$ is at least $1_{R=\emptyset}$ for even $b$ and at
+most $1_{R=\emptyset}$ for odd $b$. With $x_p=1/p$ the lemma compares $\sigma(\mu_b,\emptyset)$ with $V(T)$ in the same way.
+
+\begin{lemma}[one layer]\label{lem:layer}
+Let $T$ be a set of primes, all at most $w$, with $\sum_{p\in T}1/p\le3/4$. Let $b$ be even and
+$\varepsilon\ge4(3/4)^{b+1}/(b+1)!$. Put $y^+=\mu_b$ and $y^-=\mu_{b+1}$ on the subsets of $T$. Then
+\begin{enumerate}
+\item $\sum_{D\subset R}y^-(D)\le1_{R=\emptyset}\le\sum_{D\subset R}y^+(D)$ for $R\subset T$, and $(y^+-y^-)(D)=1_{|D|=b+1}\ge0$;
+\item $|y^\pm|\le1$, and $y^\pm(D)=0$ unless $\prod_{p\in D}p\le w^b$, respectively $w^{b+1}$;
+\item $\sigma(y^-,\emptyset)\le V(T)\le\sigma(y^+,\emptyset)$, $\sigma(y^+,\emptyset)\ge1/4$, and
+$\sigma(y^+,\emptyset)-\sigma(y^-,\emptyset)\le\varepsilon\,\sigma(y^+,\emptyset)$;
+\item for nonempty $F\subset T$, both $|\sigma(y^+,F)|$ and $|\sigma(y^+-y^-,F)|$ are at most $\sigma(y^+,\emptyset)\,12^{|F|}x(F)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part 1 is Lemma~\ref{lem:bonf} with $x_p=1$, and $\mu_b-\mu_{b+1}=(-1)^b1_{|\cdot|=b+1}=1_{|\cdot|=b+1}$ since $b$ is even. Part 2
+holds because $|D|\le b+1$ and every prime is at most $w$. In part 3, the first two inequalities are Lemma~\ref{lem:bonf} with
+$x_p=1/p$, and $V(T)\ge1-\sum_{p\in T}1/p\ge1/4$. The difference is the elementary symmetric sum
+\[
+\sigma(y^+,\emptyset)-\sigma(y^-,\emptyset)=\sum_{|B|=b+1}x(B)\le\frac1{(b+1)!}\Big(\sum_{p\in T}\frac1p\Big)^{b+1}\le\frac{(3/4)^{b+1}}{(b+1)!}
+\le\frac\varepsilon4\le\varepsilon\,\sigma(y^+,\emptyset).
+\]
+For part 4, let $g$ be any weight with $|g|\le1$. Then
+\[
+|\sigma(g,F)|\le\sum_{F\subset B\subset T}x(B)=x(F)\prod_{p\in T\setminus F}\Big(1+\frac1p\Big)\le x(F)\,e^{3/4}\le3x(F)\le12\,\sigma(y^+,\emptyset)\,x(F),
+\]
+and $12\le12^{|F|}$. Apply this to $g=y^+$ and $g=y^+-y^-$.
+\end{proof}
+
+\subsection*{Adding a layer}
+
+\begin{lemma}[combination]\label{lem:combine}
+Let $S$ and $T$ be disjoint sets of primes. Let $(\lambda^+_S,\lambda^-_S)$ be a system on $S$ with loss $t$ and levels $Q^\pm$, and let
+$y^\pm$ be as in Lemma~\ref{lem:layer} on $T$, with $b$, $w$, $\varepsilon$, and $t+\varepsilon\le1$. For $D\subset S\cup T$ write
+$D_S=D\cap S$, $D_T=D\cap T$ and put
+\[
+\lambda^+(D)=\lambda^+_S(D_S)\,y^+(D_T),\qquad\lambda^-(D)=\lambda^-_S(D_S)\,y^+(D_T)-\lambda^+_S(D_S)\,(y^+-y^-)(D_T).
+\]
+Then $(\lambda^+,\lambda^-)$ is a system on $S\cup T$ with loss $t+\varepsilon$ and levels $Q^+w^b$ and $\max(Q^-w^b,Q^+w^{b+1})$.
+\end{lemma}
+
+\begin{proof}
+Everything factors over $S$ and $T$. For $R\subset S\cup T$, a set $D\subset R$ is a pair $(D_S,D_T)$ with $D_S\subset R_S$ and
+$D_T\subset R_T$, and $x(D)=x(D_S)x(D_T)$. So the sums $\sum_{D\subset R}$ and $\sigma(\cdot,E)$ of a product weight are products,
+for instance $\sigma(\lambda^+,E)=\sigma(\lambda^+_S,E_S)\,\sigma(y^+,E_T)$.
+
+(S1) Write $a^\pm=\sum_{D\subset R_S}\lambda^\pm_S(D)$, $b^\pm=\sum_{D\subset R_T}y^\pm(D)$, $\iota_S=1_{R_S=\emptyset}$ and
+$\iota_T=1_{R_T=\emptyset}$. Then $a^-\le\iota_S\le a^+$, $b^-\le\iota_T\le b^+$, and $b^+-b^-\ge0$ by Lemma~\ref{lem:layer}(1).
+The upper weight gives $a^+b^+\ge\iota_S\iota_T$, a product of numbers that dominate nonnegative ones. The lower weight gives
+\[
+a^-b^+-a^+(b^+-b^-)\le\iota_Sb^+-\iota_S(b^+-b^-)=\iota_Sb^-\le\iota_S\iota_T ,
+\]
+using $b^+\ge0$ and then $a^+\ge\iota_S$.
+
+(S2) $|\lambda^+|\le1$ as a product. A nonzero term of $\lambda^+(D)$ needs $\prod D_S\le Q^+$ and $\prod D_T\le w^b$. The two terms of
+$\lambda^-(D)$ need $\prod D_S\le Q^-$, $\prod D_T\le w^b$, respectively $\prod D_S\le Q^+$, $|D_T|=b+1$.
+
+(S3) Write $\sigma^\pm_S=\sigma(\lambda^\pm_S,\emptyset)$ and $\sigma^\pm=\sigma(y^\pm,\emptyset)$. Then
+$\sigma(\lambda^+,\emptyset)=\sigma_S^+\sigma^+\ge V(S)V(T)$, and
+\[
+\sigma(\lambda^-,\emptyset)=\sigma_S^-\sigma^+-\sigma_S^+(\sigma^+-\sigma^-)\le V(S)\sigma^+-V(S)(\sigma^+-\sigma^-)=V(S)\sigma^-\le V(S)V(T),
+\]
+since $\sigma^+-\sigma^-\ge0$. From below, $\sigma_S^-\ge(1-t)\sigma_S^+$ and $\sigma^+-\sigma^-\le\varepsilon\sigma^+$ give
+$\sigma(\lambda^-,\emptyset)\ge(1-t-\varepsilon)\sigma_S^+\sigma^+$.
+
+(S4) For $\lambda^+$, multiply the bound for $\lambda^+_S$ at $E_S$ with Lemma~\ref{lem:layer}(4) at $E_T$, or with
+$\sigma(y^+,\emptyset)$ itself if $E_T=\emptyset$. For $\lambda^-$,
+\[
+\sigma(\lambda^-,E)=\sigma(\lambda^-_S,E_S)\,\sigma(y^+,E_T)-\sigma(\lambda^+_S,E_S)\,\sigma(y^+-y^-,E_T).
+\]
+If $E_T\ne\emptyset$, both terms are at most $(1+t)\,\sigma(\lambda^+,\emptyset)\,24^{|E_S|}12^{|E_T|}x(E)$ in absolute value, and
+$2\cdot12^{|E_T|}\le24^{|E_T|}$. If $E_T=\emptyset$, the first term is at most $(1+t)\,\sigma(\lambda^+,\emptyset)\,24^{|E|}x(E)$, and
+the second at most $\sigma(\lambda^+_S,\emptyset)12^{|E|}x(E)\cdot\varepsilon\sigma^+=\varepsilon\,\sigma(\lambda^+,\emptyset)12^{|E|}x(E)$ by
+Lemma~\ref{lem:layer}(3). In both cases the total is at most $(1+t+\varepsilon)\,\sigma(\lambda^+,\emptyset)\,24^{|E|}x(E)$.
+\end{proof}
+
+\subsection*{The induction}
+By Mertens' theorem \cite[Theorem 427]{HW} there is an absolute $A_M$ with $\sum_{u<p\le u^2}1/p\le\log2+A_M/\log u$ for $u\ge2$.
+Let $K_{\mathrm{BH}}\ge2$ be so large that $A_M/\log K_{\mathrm{BH}}\le1/20$; since $\log2+1/20<3/4$, every set of primes in an
+interval $(u,u^2]$ with $u\ge K_{\mathrm{BH}}$ has $\sum1/p\le3/4$. Fix $K_0\ge K_{\mathrm{BH}}$, write $P_z$ for the primes in
+$(K_0,z]$, and put
+\[
+\varepsilon_l=\frac{4(3/4)^{2l+3}}{(2l+3)!}\le\frac9{32}\,2^{-l},
+\]
+which holds with equality at $l=0$ and because consecutive ratios are $(3/4)^2/((2l+4)(2l+5))<1/2$.
+
+\begin{lemma}\label{lem:sys}
+For all integers $n,l\ge0$ and every real $z$ with $1\le z\le K_0^{2^n}$ there is a system on $P_z$ with loss at most
+$\frac9{16}2^{-l}$ and levels $z^{4l+8}$ and $z^{4l+9}$.
+\end{lemma}
+
+\begin{proof}
+Induction on $n$, for all $l$ at once. For $n=0$, $P_z$ is empty and the trivial system works, since $z\ge1$. For the step, let
+$1\le z\le K_0^{2^{n+1}}$, so that $1\le\sqrt z\le K_0^{2^n}$. Split $P_z$ into $S=P_{\sqrt z}$ and the top layer $T$ of primes in
+$(\max(K_0,\sqrt z),z]$. The induction hypothesis at $\sqrt z$ with $l+1$ gives a system on $S$ with loss at most
+$\frac9{16}2^{-l-1}$ and levels $z^{2l+6}$ and $z^{2l+6.5}$. With $u=\max(K_0,\sqrt z)$ the layer $T$ lies in $(u,u^2]$, so
+$\sum_{p\in T}1/p\le3/4$, and Lemma~\ref{lem:layer} applies with $b=2l+2$, $w=z$ and $\varepsilon=\varepsilon_l$.
+Lemma~\ref{lem:combine} gives a system on $P_z$ with loss at most $\frac9{16}2^{-l-1}+\frac9{32}2^{-l}=\frac9{16}2^{-l}$, level
+$z^{2l+6}z^{2l+2}=z^{4l+8}$ for $\lambda^+$, and level $\max(z^{2l+6.5}z^{2l+2},z^{2l+6}z^{2l+3})=z^{4l+9}$ for $\lambda^-$.
+\end{proof}
+
+\begin{proof}[Proof of the Brun-Hooley statement]
+Given $z\ge K_0$, take $n$ with $z\le K_0^{2^n}$ and $l=0$ in Lemma~\ref{lem:sys}, and let $\lambda^\pm_d=\lambda^\pm(D)$. The loss is
+$t\le9/16$, and the levels are $z^8,z^9\le z^{12}$. Property (S1) at the set $R$ of primes of $P_z$ dividing $n$ gives the sieve
+inequalities, and (S2) gives $|\lambda^+_d|\le1$. By (S3),
+\[
+\sum_d\frac{\lambda^-_d}d=\sigma(\lambda^-,\emptyset)\ge\frac7{16}\,\sigma(\lambda^+,\emptyset)\ge\frac7{16}V,\qquad
+\sum_d\frac{\lambda^+_d}d=\sigma(\lambda^+,\emptyset)\le\frac{16}7\,\sigma(\lambda^-,\emptyset)\le\frac{16}7V\le24V .
+\]
+By (S4), for $e\mid\Pi$ with prime set $E$,
+\[
+\Big|\sum_{e\mid d}\frac{\lambda^-_d}d\Big|=|\sigma(\lambda^-,E)|\le\frac{25}{16}\cdot\frac{16}7\,V\,\frac{24^{\omega(e)}}e\le24\,V\,\frac{24^{\omega(e)}}e .
+\]
+So the statement holds with $c_{\mathrm{BH}}=7/16$ and $C_{\mathrm{BH}}=24$.
+\end{proof}
+
 \section{Where the details are}\label{app:map}
 
 The written account in \cite{Rep} has three files: part 1 is \texttt{docs/proof.md} (Sections 1 to 5), part 2 is
@@ -1394,11 +1637,12 @@ $\mathcal U$ and $\mathcal U_v$ there, and the weights $\pi_i(j)$ are $U_i(j)$.
 Here & Written account & Lean declarations\\
 \midrule
 Section~\ref{subsec:tools} & part 1, \S3, T1 to T12 & \lean{T1\_large\_sieve}, \dots, \lean{T12\_duality}\\
-\eqref{eq:dilation}, \eqref{eq:move} & part 2, \S6, Lemma 17 and window calculus & \lean{L17\_*}, \lean{dilate\_le\_edge}, \lean{E\_family\_le}\\
+Appendix~\ref{app:BH}, rough numbers & part 1, \S3, T2 and T3 & \lean{BH.bonf}, \lean{BH.layer\_tr}, \lean{BH.sys\_step}, \lean{BH.exists\_sys}, \lean{T2\_brun\_hooley}, \lean{T3\_rough\_interval}\\
+\eqref{eq:dilation}, \eqref{eq:move}, Lemma~\ref{lem:movew} & part 2, \S6, Lemma 17 and window calculus & \lean{L17\_*}, \lean{dilate\_le\_edge}, \lean{E\_family\_le}; shifts of unbounded weights: \lean{L17\_shift}, \lean{E\_shift\_le} (the Lean moves divisor weights through \lean{E\_family\_le} instead of Lemma~\ref{lem:movew}(1))\\
 Lemmas~\ref{lem:families} and~\ref{lem:TK} & part 1, \S5, Lemma 12; part 2, \S6, Lemmas 13 to 16; part 3, \S12, Lemma 41 & \lean{L12\_*}, \lean{L13} to \lean{L16}, \lean{L41}\\
 Proposition~\ref{prop:input} & part 1, \S4, Theorem I, Lemma 3; \texttt{docs/input.md} & \lean{Inp.exists\_dense}, \lean{Inp.extend}, \lean{Inp.inputK}, \lean{Inp.lower\_density}, \lean{L3}, \lean{L3\_log}; data \lean{Inp.cert}\\
 Lemma~\ref{lem:bilinear}, Proposition~\ref{prop:rough} & part 1, \S5, Lemmas 5 to 11 & \lean{L6}, \lean{L7}, \lean{L8}, \lean{L9}, \lean{L10}, \lean{L11}\\
-Proposition~\ref{prop:rigid} & part 2, \S7, blocks, Lemmas 18 to 25, Proposition D & \lean{exists\_rig}, \lean{L18} to \lean{L25}, \lean{PropD}, \lean{famRigid}\\
+Proposition~\ref{prop:rigid} & part 2, \S7, blocks, Lemmas 18 to 25, Proposition D & rates of parts 1 and 2: \lean{L20}, \lean{L21} (part 1), \lean{L24} (part 2) in terms of $\delta'$, and \lean{L25} with \lean{exists\_rig} for $\delta'\ll\delta_0$; part 3: \lean{fam\_defect}, \lean{famRigid}. \lean{PropD} restates parts 1 to 3 qualitatively; also \lean{L18}, \lean{L19}, \lean{L22}, \lean{L23}\\
 Proposition~\ref{prop:extremal} & part 2, \S8, Lemmas 26 and 27 & \lean{exists\_beta}, \lean{cut\_windows}, \lean{L26}, \lean{F\_rc\_ge}, \lean{L27}\\
 Lemma~\ref{lem:identity} & part 2, \S9, Lemmas 28 and 29 & \lean{L28}, \lean{L29}, \lean{L29a}, \lean{L29b}\\
 Lemma~\ref{lem:largevalues} & part 3, \S10, Lemma 31 & \lean{L31}, \lean{cell\_sep}\\

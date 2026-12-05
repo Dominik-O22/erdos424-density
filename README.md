@@ -47,8 +47,10 @@ Call n missing if n is not 1 mod 3 and n is not in A.
 
 `L33.lean` is Lemma 33 of the outline, `*Aux*.lean` are helpers of that lemma. Files such as `HighBand.lean` only import a folder.
 
-Paper: [paper/short-proof.pdf](paper/short-proof.pdf), 23 pages, written to be read without the Lean. It proves every new estimate in the text and cites the standard tools
-(large sieve, Brun-Hooley sieve, mean value theorem for Dirichlet polynomials). Written by an AI agent from the account below; no human mathematician has checked it.
+Paper: [paper/short-proof.pdf](paper/short-proof.pdf), 28 pages, written to be read without the Lean. It proves every new estimate in the text, including the
+Brun-Hooley coefficient bound (Appendix B), and cites the standard tools (large sieve, mean value theorem for Dirichlet polynomials). Written by an AI agent from
+the account below; no human mathematician has checked it. The 5 December version answers a read of the 2 December version by the AI referee of
+erdosproblemaday.com.
 
 Full account: [docs/proof.md](docs/proof.md) (three parts), a written proof with every lemma tagged by its Lean name, refereed against the Lean by an AI agent (no human has read it).
 The earlier outline the Lean was written from is [docs/proof-outline.md](docs/proof-outline.md).
