@@ -411,8 +411,9 @@ all above $N_1$, and $\sum_{m>N_1+k}k/(m(m-k))\le k\sum_{n>N_1}1/n^2\le2k/N_1$.
 For a union $T$ of $J$ families as in Lemma~\ref{lem:TK}, grouping quadruples by the families they meet gives
 $m_T^{(4)}\ll J^4$, so $m_T^{(4)}\ll m_T^4$ when each family has mass $\gg1$. Since the elements of the sets $T$ in
 Section~\ref{sec:rigidity} are at most $\exp\sqrt{\log N_1}$, $\|G\|\le(m_T+|T|)^4=N_1^{o(1)}$ there for every weight listed above,
-so shifts by $k\le N_1^{0.01}$ cost $N_1^{-0.98}$, and dilations by $c\le\exp\sqrt{\log N_1}$ cost $O(m_T\,\ep_W)$ for weights
-bounded by $r_T$ and $O(m_T^4\,\ep_W)$ for weights bounded by $r_T^4$.
+so shifts by $k\le N_1^{0.01}$ cost $N_1^{-0.98}$. Dilations by $c\le\exp\sqrt{\log N_1}$ cost $O(m_T\,\ep_W)$ for weights bounded
+by $r_T$. For these block unions they cost $O(m_T^4\,\ep_W)$ for weights bounded by $8(r_T^4+m_T^4)$, which covers $(r_T-m_T)^4$:
+the part $r_T^4$ by Lemma~\ref{lem:movew}(1) and the constant $m_T^4$ by \eqref{eq:move}.
 
 \subsection{Order of constants}\label{subsec:constants}
 Constants are chosen once, in this order.
@@ -604,7 +605,7 @@ Cauchy-Schwarz over $(e,\xi,a)$, the left side of \eqref{eq:keysieve} is at most
 $Z\le2|\mathcal Z|/\alpha$, $Q\le|\cC|/\kappa$.
 \end{proof}
 
-The prime factors $5$ and $7$ of $q$ are a cost here, not a help. If $Q$ were coprime to $P_0$, the points $Q\gamma$ would be
+The prime factors $5$ and $7$ of $q$ are a cost here, not a help. If $5$ and $7$ did not divide $q$, then $(Q,eP_0)=1$ and the points $Q\gamma$ would be
 distinct and $1/(4E^2P_0)$-separated, and the large sieve would bound $\sum|\hat{\mathcal Z}(Q\gamma)|^2$ by $2Z|\mathcal Z|$. Because
 $35$ divides both $Q$ and $P_0$, the points collapse $35$ to one, which costs the factor $35$ above. All the proof needs is that
 $\gcd(Q,P_0)=35$ does not depend on $n$.
@@ -1287,9 +1288,9 @@ Since $S\subset[Y,Y^{1+\tau}]$, every $\log s$ lies in $[\ell,\ell+L]$ and so in
 $[\ell-1,\ell+L+1]$. If $I_k$ contains $\log s$ for a good $s$, every $u\in I_k$ has $|u-\log s|<\Lambda$, so
 $d(u)\le\sqrt v+8N_1^{0.354}\Lambda=2\sqrt v$, and $I_k\subset\cV$.
 
-Next, a cell carries little mass of $S$. In terms of $s$, the cell $I_k$ is the range $x<s\le xe^\Lambda$ with
-$x=Ye^{(k-1)\Lambda}\ge Y/2$. Since $N_1^{0.354}=Y^{0.885}$, its length is
-$x(e^\Lambda-1)\ge x\Lambda\ge Y^{0.115}\sqrt v/16$, which is at least $Y^{1/100}$ once $Y$ is large in terms of $v$. The set $S$ is
+Next, a cell carries little mass of $S$. In terms of $s$, the cell $I_k$ is the range $x_k<s\le x_ke^\Lambda$ with
+$x_k=Ye^{(k-1)\Lambda}\ge Y/2$. Since $N_1^{0.354}=Y^{0.885}$, its length is
+$x_k(e^\Lambda-1)\ge x_k\Lambda\ge Y^{0.115}\sqrt v/16$, which is at least $Y^{1/100}$ once $Y$ is large in terms of $v$. The set $S$ is
 a family at level $Y^{1/100}$, so the third bound of \eqref{eq:families}, with $l=e^\Lambda-1\le2\Lambda$, bounds the $S$-mass of the
 cell by $C_F\cdot2\Lambda/\log Y^{1/100}=200C_F\Lambda/\log Y$, where $C_F$ is the implied constant there.
 
@@ -1458,7 +1459,8 @@ inequalities, the bounds for $\sum_d\lambda^\pm_d/d$, and the coefficient bound 
 $C_{\mathrm{BH}}=24$ and level $z^9$. The weights are Hooley's: truncated M\"obius functions on layers of primes, combined
 from the bottom up \cite{FH}. What we add is the bookkeeping that carries the coefficient bound through the combination. The Lean
 proof follows the same steps (\lean{BH.bonf}, \lean{BH.layer\_tr}, \lean{BH.sys\_step}, \lean{BH.exists\_sys},
-\lean{T2\_brun\_hooley}).
+\lean{T2\_brun\_hooley}). The appendix is self-contained, and it reuses the letters $b$, $E$, $R$, $S$, $T$ and $w$ with new
+meanings.
 
 \subsection*{Notation}
 Let $P$ be a finite set of primes. We index weights by subsets $D\subset P$ and identify $D$ with the squarefree number
@@ -1498,12 +1500,12 @@ Let $T$ be a finite set and $0\le x_p\le1$ for $p\in T$; write $x(B)=\prod_{p\in
 
 \begin{proof}
 Induction on $|T|$; for $T=\emptyset$ both terms are $1$. Let $T'=T\cup\{a\}$ with $a\notin T$, and write $\Sigma_b(T)$ for the sum
-and $\Pi(T)$ for the product. Splitting the sets $B\subset T'$ by whether they contain $a$,
+and $\Pi_x(T)$ for the product. Splitting the sets $B\subset T'$ by whether they contain $a$,
 \[
-\Sigma_b(T')-\Pi(T')=\big(\Sigma_b(T)-\Pi(T)\big)-x_a\big(\Sigma_{b-1}(T)-\Pi(T)\big)
+\Sigma_b(T')-\Pi_x(T')=\big(\Sigma_b(T)-\Pi_x(T)\big)-x_a\big(\Sigma_{b-1}(T)-\Pi_x(T)\big)
 \]
-for $b\ge1$, where the second term is absent for $b=0$; for $b=0$ we have $\Sigma_0=1\ge\Pi(T')$ directly. Multiplying by $(-1)^b$,
-the first bracket is $\ge0$ by induction, and the second becomes $x_a(-1)^{b-1}(\Sigma_{b-1}(T)-\Pi(T))\ge0$.
+for $b\ge1$, where the second term is absent for $b=0$; for $b=0$ we have $\Sigma_0=1\ge\Pi_x(T')$ directly. Multiplying by $(-1)^b$,
+the first bracket is $\ge0$ by induction, and the second becomes $x_a(-1)^{b-1}(\Sigma_{b-1}(T)-\Pi_x(T))\ge0$.
 \end{proof}
 
 With all $x_p=1$ the product is $1_{T=\emptyset}$, so $\sum_{B\subset R}\mu_b(B)$ is at least $1_{R=\emptyset}$ for even $b$ and at
@@ -1541,7 +1543,7 @@ and $12\le12^{|F|}$. Apply this to $g=y^+$ and $g=y^+-y^-$.
 \begin{lemma}[combination]\label{lem:combine}
 Let $S$ and $T$ be disjoint sets of primes. Let $(\lambda^+_S,\lambda^-_S)$ be a system on $S$ with loss $t$ and levels $Q^\pm$, and let
 $y^\pm$ be as in Lemma~\ref{lem:layer} on $T$, with $b$, $w$, $\varepsilon$, and $t+\varepsilon\le1$. For $D\subset S\cup T$ write
-$D_S=D\cap S$, $D_T=D\cap T$ and put
+$D_S=D\cap S$, $D_T=D\cap T$, and likewise $R_S,R_T,E_S,E_T$ for other subsets $R,E$ of $S\cup T$. Put
 \[
 \lambda^+(D)=\lambda^+_S(D_S)\,y^+(D_T),\qquad\lambda^-(D)=\lambda^-_S(D_S)\,y^+(D_T)-\lambda^+_S(D_S)\,(y^+-y^-)(D_T).
 \]
@@ -1578,9 +1580,12 @@ $\sigma(y^+,\emptyset)$ itself if $E_T=\emptyset$. For $\lambda^-$,
 \sigma(\lambda^-,E)=\sigma(\lambda^-_S,E_S)\,\sigma(y^+,E_T)-\sigma(\lambda^+_S,E_S)\,\sigma(y^+-y^-,E_T).
 \]
 If $E_T\ne\emptyset$, both terms are at most $(1+t)\,\sigma(\lambda^+,\emptyset)\,24^{|E_S|}12^{|E_T|}x(E)$ in absolute value, and
-$2\cdot12^{|E_T|}\le24^{|E_T|}$. If $E_T=\emptyset$, the first term is at most $(1+t)\,\sigma(\lambda^+,\emptyset)\,24^{|E|}x(E)$, and
-the second at most $\sigma(\lambda^+_S,\emptyset)12^{|E|}x(E)\cdot\varepsilon\sigma^+=\varepsilon\,\sigma(\lambda^+,\emptyset)12^{|E|}x(E)$ by
-Lemma~\ref{lem:layer}(3). In both cases the total is at most $(1+t+\varepsilon)\,\sigma(\lambda^+,\emptyset)\,24^{|E|}x(E)$.
+$2\cdot12^{|E_T|}\le24^{|E_T|}$. If $E_T=\emptyset$, the first term is at most $(1+t)\,\sigma(\lambda^+,\emptyset)\,24^{|E|}x(E)$, and by
+Lemma~\ref{lem:layer}(3) the second is at most
+\[
+\sigma(\lambda^+_S,\emptyset)\,12^{|E|}x(E)\cdot\varepsilon\sigma^+=\varepsilon\,\sigma(\lambda^+,\emptyset)\,12^{|E|}x(E).
+\]
+In both cases the total is at most $(1+t+\varepsilon)\,\sigma(\lambda^+,\emptyset)\,24^{|E|}x(E)$.
 \end{proof}
 
 \subsection*{The induction}
@@ -1594,13 +1599,13 @@ $(K_0,z]$, and put
 which holds with equality at $l=0$ and because consecutive ratios are $(3/4)^2/((2l+4)(2l+5))<1/2$.
 
 \begin{lemma}\label{lem:sys}
-For all integers $n,l\ge0$ and every real $z$ with $1\le z\le K_0^{2^n}$ there is a system on $P_z$ with loss at most
+For all integers $j,l\ge0$ and every real $z$ with $1\le z\le K_0^{2^j}$ there is a system on $P_z$ with loss at most
 $\frac9{16}2^{-l}$ and levels $z^{4l+8}$ and $z^{4l+9}$.
 \end{lemma}
 
 \begin{proof}
-Induction on $n$, for all $l$ at once. For $n=0$, $P_z$ is empty and the trivial system works, since $z\ge1$. For the step, let
-$1\le z\le K_0^{2^{n+1}}$, so that $1\le\sqrt z\le K_0^{2^n}$. Split $P_z$ into $S=P_{\sqrt z}$ and the top layer $T$ of primes in
+Induction on $j$, for all $l$ at once. For $j=0$, $P_z$ is empty and the trivial system works, since $z\ge1$. For the step, let
+$1\le z\le K_0^{2^{j+1}}$, so that $1\le\sqrt z\le K_0^{2^j}$. Split $P_z$ into $S=P_{\sqrt z}$ and the top layer $T$ of primes in
 $(\max(K_0,\sqrt z),z]$. The induction hypothesis at $\sqrt z$ with $l+1$ gives a system on $S$ with loss at most
 $\frac9{16}2^{-l-1}$ and levels $z^{2l+6}$ and $z^{2l+6.5}$. With $u=\max(K_0,\sqrt z)$ the layer $T$ lies in $(u,u^2]$, so
 $\sum_{p\in T}1/p\le3/4$, and Lemma~\ref{lem:layer} applies with $b=2l+2$, $w=z$ and $\varepsilon=\varepsilon_l$.
@@ -1609,7 +1614,7 @@ $z^{2l+6}z^{2l+2}=z^{4l+8}$ for $\lambda^+$, and level $\max(z^{2l+6.5}z^{2l+2},
 \end{proof}
 
 \begin{proof}[Proof of the Brun-Hooley statement]
-Given $z\ge K_0$, take $n$ with $z\le K_0^{2^n}$ and $l=0$ in Lemma~\ref{lem:sys}, and let $\lambda^\pm_d=\lambda^\pm(D)$. The loss is
+Given $z\ge K_0$, take $j$ with $z\le K_0^{2^j}$ and $l=0$ in Lemma~\ref{lem:sys}, and let $\lambda^\pm_d=\lambda^\pm(D)$. The loss is
 $t\le9/16$, and the levels are $z^8,z^9\le z^{12}$. Property (S1) at the set $R$ of primes of $P_z$ dividing $n$ gives the sieve
 inequalities, and (S2) gives $|\lambda^+_d|\le1$. By (S3),
 \[
